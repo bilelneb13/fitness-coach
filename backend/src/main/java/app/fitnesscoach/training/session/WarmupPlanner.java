@@ -66,7 +66,10 @@ public final class WarmupPlanner {
             }
         }
         if (order.isEmpty()) {
-            order = List.of(Region.LOWER, Region.PUSH, Region.PULL);
+            order = new ArrayList<>(List.of(Region.LOWER, Region.PUSH, Region.PULL));
+        }
+        if (!order.contains(Region.CORE)) {
+            order.add(Region.CORE); // fills a one-region day up to the full five minutes
         }
         List<PlannedDrill> plan = new ArrayList<>();
         int total = 0;

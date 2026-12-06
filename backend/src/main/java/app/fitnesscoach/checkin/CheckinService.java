@@ -44,8 +44,8 @@ public class CheckinService {
     @Transactional
     public CheckinView upsert(UUID memberId, LocalDate date, CheckinUpdate update) {
         Member me = members.get(memberId);
-        DailyCheckin c = checkins.findByMemberIdAndDate(memberId, date)
-                .orElseGet(() -> new DailyCheckin(memberId, date));
+        checkins.ensureExists(memberId, date);
+        DailyCheckin c = checkins.findByMemberIdAndDate(memberId, date).orElseThrow();
         c.update(update.sleepHours(), update.sleepQuality(), update.steps(), update.creatine(), update.caffeineAt());
         checkins.save(c);
         return view(me, c);

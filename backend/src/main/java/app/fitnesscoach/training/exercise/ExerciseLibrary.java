@@ -3,6 +3,10 @@ package app.fitnesscoach.training.exercise;
 import app.fitnesscoach.common.BadRequestException;
 import app.fitnesscoach.common.NotFoundException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -53,8 +57,8 @@ public class ExerciseLibrary {
 
     /**
      * Alternatives for "machine busy or missing": same movement and muscle first, then same movement,
-     * then same muscle. Within a group, other equipment comes first, since the usual reason is that
-     * the equipment is taken.
+     * then same muscle. Within a group, close variations come first (sharing words like "incline"),
+     * then other equipment, since the usual reason is that the equipment is taken.
      */
     @Transactional(readOnly = true)
     public List<Exercise> alternatives(UUID householdId, String id) {
@@ -64,10 +68,28 @@ public class ExerciseLibrary {
                 .filter(e -> e.pattern() == current.pattern() || e.primaryMuscle() == current.primaryMuscle())
                 .sorted(Comparator
                         .comparingInt((Exercise e) -> group(current, e))
+                        .thenComparingInt(e -> -sharedWords(current.name(), e.name()))
                         .thenComparing(e -> e.equipment() == current.equipment())
                         .thenComparing(e -> e.compound() != current.compound()))
                 .limit(MAX_ALTERNATIVES)
                 .toList();
+    }
+
+    private static final Set<String> GENERIC_WORDS = Set.of("barbell", "dumbbell", "machine", "cable", "smith", "press",
+            "one", "arm", "row", "curl", "raise", "the", "of");
+
+    /** Words two names share, ignoring equipment and generic words: "Incline dumbbell press" ~ "Incline barbell press". */
+    static int sharedWords(String a, String b) {
+        Set<String> left = words(a);
+        left.retainAll(words(b));
+        return left.size();
+    }
+
+    private static Set<String> words(String name) {
+        Set<String> out = new HashSet<>(Arrays.asList(name.toLowerCase(Locale.ROOT).split("[^a-z]+")));
+        out.removeAll(GENERIC_WORDS);
+        out.remove("");
+        return out;
     }
 
     private static int group(Exercise current, Exercise e) {

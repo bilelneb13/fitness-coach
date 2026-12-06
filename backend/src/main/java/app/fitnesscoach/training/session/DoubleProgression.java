@@ -29,8 +29,8 @@ public final class DoubleProgression {
     public static Target next(int sets, int repMin, int repMax, BigDecimal step, List<LoggedSet> last) {
         if (last == null || last.isEmpty()) {
             return new Target(null, repeat(repMin, sets), Reason.FIRST_TIME,
-                    "First time: pick a weight you could lift about %d times, and do %d–%d reps with 2–3 left in the tank."
-                            .formatted(repMax + 2, repMin, repMax));
+                    "First time: pick a weight you could lift about %d times, and do %s reps with 2–3 left in the tank."
+                            .formatted(repMax + 2, range(repMin, repMax)));
         }
         BigDecimal top = last.stream().map(LoggedSet::weightKg).max(BigDecimal::compareTo).orElseThrow();
         List<Integer> working = last.stream()
@@ -64,6 +64,10 @@ public final class DoubleProgression {
             list.add(value);
         }
         return list;
+    }
+
+    private static String range(int min, int max) {
+        return min == max ? String.valueOf(min) : min + "–" + max;
     }
 
     private static String plain(BigDecimal d) {

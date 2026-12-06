@@ -205,7 +205,9 @@ public final class ProgramAnalyzer {
     // ---- Rep ranges ----
 
     private Optional<Candidate> repRange(ProgramSlot s) {
-        if (s.getRepMax() - s.getRepMin() >= 2) {
+        Exercise e = exercises.apply(s.getExerciseId());
+        boolean timedOrCarry = e != null && (e.pattern() == MovementPattern.CORE || e.pattern() == MovementPattern.CARRY);
+        if (s.getRepMax() - s.getRepMin() >= 2 || timedOrCarry || s.getRepMin() > 20) {
             return Optional.empty();
         }
         int[] range = standardRange(s.getRepMin());
