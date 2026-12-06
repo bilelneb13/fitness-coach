@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/lib/api.test.ts","./src/lib/api.ts","./src/lib/dates.ts","./src/screens/AuthScreen.tsx","./src/screens/BodyLog.tsx","./src/screens/HomeScreen.tsx","./src/screens/HouseholdView.tsx","./src/screens/ProfileForm.tsx","./src/screens/labels.ts","./vite.config.ts"],"version":"6.0.3"}

@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: coach
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/coach}
+    username: ${DB_USER:coach}
+    password: ${DB_PASSWORD:coach}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 30d
+      cookie:
+        name: COACH_SESSION
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+coach:
+  allow-new-households: ${COACH_ALLOW_NEW_HOUSEHOLDS:true}
+  max-household-members: ${COACH_MAX_HOUSEHOLD_MEMBERS:2}
