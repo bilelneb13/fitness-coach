@@ -1,0 +1,157 @@
+package app.fitnesscoach.member;
+
+import app.fitnesscoach.household.Household;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.UUID;
+
+/** One person in a household: their login and their profile. */
+@Entity
+@Table(name = "members")
+public class Member {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "household_id", nullable = false)
+    private Household household;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(name = "password_hash", nullable = false)
+    private String passwordHash;
+
+    @Column(name = "display_name", nullable = false)
+    private String displayName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Goal goal = Goal.MAINTENANCE;
+
+    @Enumerated(EnumType.STRING)
+    private Sex sex;
+
+    @Column(name = "birth_year")
+    private Integer birthYear;
+
+    @Column(name = "height_cm")
+    private BigDecimal heightCm;
+
+    @Column(nullable = false)
+    private String timezone = "Europe/Paris";
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "coach_tone", nullable = false)
+    private CoachTone coachTone = CoachTone.SUPPORTIVE;
+
+    @Embedded
+    private SharingSettings sharing = new SharingSettings();
+
+    @Column(name = "created_at", nullable = false)
+    private Instant createdAt = Instant.now();
+
+    protected Member() {
+    }
+
+    public Member(Household household, String email, String passwordHash, String displayName) {
+        this.household = household;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.displayName = displayName;
+    }
+
+    public boolean isInSameHouseholdAs(Member other) {
+        return household.getId().equals(other.household.getId());
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public Household getHousehold() {
+        return household;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public Goal getGoal() {
+        return goal;
+    }
+
+    public void setGoal(Goal goal) {
+        this.goal = goal;
+    }
+
+    public Sex getSex() {
+        return sex;
+    }
+
+    public void setSex(Sex sex) {
+        this.sex = sex;
+    }
+
+    public Integer getBirthYear() {
+        return birthYear;
+    }
+
+    public void setBirthYear(Integer birthYear) {
+        this.birthYear = birthYear;
+    }
+
+    public BigDecimal getHeightCm() {
+        return heightCm;
+    }
+
+    public void setHeightCm(BigDecimal heightCm) {
+        this.heightCm = heightCm;
+    }
+
+    public String getTimezone() {
+        return timezone;
+    }
+
+    public void setTimezone(String timezone) {
+        this.timezone = timezone;
+    }
+
+    public CoachTone getCoachTone() {
+        return coachTone;
+    }
+
+    public void setCoachTone(CoachTone coachTone) {
+        this.coachTone = coachTone;
+    }
+
+    public SharingSettings getSharing() {
+        return sharing;
+    }
+}
