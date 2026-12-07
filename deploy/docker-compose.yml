@@ -30,6 +30,8 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       COOKIE_SECURE: "true"
       COACH_ALLOW_NEW_HOUSEHOLDS: ${COACH_ALLOW_NEW_HOUSEHOLDS:-true}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      COACH_AI_MODEL: ${COACH_AI_MODEL:-claude-opus-5-5}
     mem_limit: 768m
 
   web:

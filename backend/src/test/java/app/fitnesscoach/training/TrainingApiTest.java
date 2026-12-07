@@ -54,7 +54,7 @@ class TrainingApiTest extends ApiTestSupport {
     }
 
     private String start(Session s, String dayId, String extra) throws Exception {
-        String json = "{\"programDayId\":\"%s\",\"timeSlot\":\"EVENING\",\"date\":\"2026-12-07\"%s}"
+        String json = "{\"programDayId\":\"%s\",\"timeSlot\":\"EVENING\",\"date\":\"2025-03-03\"%s}"
                 .formatted(dayId, extra == null ? "" : "," + extra);
         return body(postJson(s, "/api/sessions", json).andExpect(status().isCreated()));
     }
@@ -280,7 +280,7 @@ class TrainingApiTest extends ApiTestSupport {
         String togetherId = JsonPath.read(together, "$.together.id");
 
         mvc.perform(get("/api/training/today").session(partner.http()))
-                .andExpect(jsonPath("$.togetherInvites", hasSize(0))); // the invite is for 2026-12-07, not today
+                .andExpect(jsonPath("$.togetherInvites", hasSize(0))); // the invite is for a past date, not today
         String ps = JsonPath.read(start(partner, partnerDay, "\"togetherId\":\"%s\"".formatted(togetherId)), "$.id");
 
         putJson(partner, "/api/sessions/" + ps + "/blocks", "{\"mobility\":\"DONE\",\"cardio\":\"MINIMUM\"}")
@@ -294,7 +294,7 @@ class TrainingApiTest extends ApiTestSupport {
         // Separate lifts: each sees only their own exercises, and nobody else can open the session.
         mvc.perform(get("/api/sessions/" + bs).session(partner.http())).andExpect(status().isNotFound());
         mvc.perform(get("/api/sessions/" + bs).session(outsider.http())).andExpect(status().isNotFound());
-        postJson(outsider, "/api/sessions", "{\"togetherId\":\"%s\",\"date\":\"2026-12-07\"}".formatted(togetherId))
+        postJson(outsider, "/api/sessions", "{\"togetherId\":\"%s\",\"date\":\"2025-03-03\"}".formatted(togetherId))
                 .andExpect(status().isNotFound());
     }
 
