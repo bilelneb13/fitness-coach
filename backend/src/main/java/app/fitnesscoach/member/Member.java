@@ -1,6 +1,7 @@
 package app.fitnesscoach.member;
 
 import app.fitnesscoach.household.Household;
+import app.fitnesscoach.training.session.TimeSlot;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -15,6 +16,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.util.UUID;
 
 /** One person in a household: their login and their profile. */
@@ -64,6 +66,24 @@ public class Member {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt = Instant.now();
+
+    // Training settings (Phase 2)
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "default_time_slot")
+    private TimeSlot defaultTimeSlot;
+
+    @Column(nullable = false)
+    private LocalTime bedtime = LocalTime.of(23, 0);
+
+    @Column(name = "takes_creatine", nullable = false)
+    private boolean takesCreatine = true;
+
+    @Column(name = "uses_caffeine", nullable = false)
+    private boolean usesCaffeine = false;
+
+    @Column(name = "daily_step_target", nullable = false)
+    private int dailyStepTarget = 8000;
 
     protected Member() {
     }
@@ -153,5 +173,34 @@ public class Member {
 
     public SharingSettings getSharing() {
         return sharing;
+    }
+
+    public TimeSlot getDefaultTimeSlot() {
+        return defaultTimeSlot;
+    }
+
+    public LocalTime getBedtime() {
+        return bedtime;
+    }
+
+    public boolean isTakesCreatine() {
+        return takesCreatine;
+    }
+
+    public boolean isUsesCaffeine() {
+        return usesCaffeine;
+    }
+
+    public int getDailyStepTarget() {
+        return dailyStepTarget;
+    }
+
+    public void updateTrainingSettings(TimeSlot defaultTimeSlot, LocalTime bedtime, boolean takesCreatine,
+                                       boolean usesCaffeine, int dailyStepTarget) {
+        this.defaultTimeSlot = defaultTimeSlot;
+        this.bedtime = bedtime;
+        this.takesCreatine = takesCreatine;
+        this.usesCaffeine = usesCaffeine;
+        this.dailyStepTarget = dailyStepTarget;
     }
 }

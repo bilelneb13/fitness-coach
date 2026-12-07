@@ -4,9 +4,9 @@ A personal fitness and diet coach for one household with two profiles. Meals, re
 shopping list will be shared; weight and measurements are private to each person unless they
 choose to share them.
 
-This is the Phase 0 foundation: sign-up and sign-in, the household with its two profiles,
-body data logging with privacy rules, an installable web app, deployment and backups.
-Training, food, progress and coaching come in the next phases.
+Done so far: the Phase 0 foundation (sign-up and sign-in, the household with its two profiles,
+body data logging with privacy rules, an installable web app, deployment and backups) and Phase 2,
+training (see below). Food, progress and coaching come in the next phases.
 
 ## Layout
 
@@ -59,6 +59,40 @@ Sharing is off by default. The rules are covered by `BodyDataAccessPolicyTest` (
 | `GET /api/household`, `POST /api/household/invite-code` | Members and invite code; make a new code |
 | `PUT/DELETE /api/body-entries/{date}` | Log or remove your own entry for a day |
 | `GET /api/members/{id}/body-entries?from=&to=` | Someone's entries, as far as you may see them |
+
+## Training (Phase 2)
+
+| Piece | Where |
+| --- | --- |
+| Exercise library, tagged by muscle, movement pattern and equipment (in code, reviewed like code) | `training/exercise/ExerciseCatalog.java` |
+| Templates: upper/lower 4 days (default), full body 3 days, push/pull/legs | `training/program/ProgramTemplates.java` |
+| Program import from pasted text, with name matching to the library | `ProgramTextParser`, `ExerciseNames` |
+| Improvement proposals (weekly volume per muscle, push/pull balance, rep ranges, stalled lifts), accepted one at a time | `training/proposal/ProgramAnalyzer.java` |
+| Double progression targets for the next session | `training/session/DoubleProgression.java` |
+| Mobility warm-up and cardio finisher with minimum versions; never miss twice | `WarmupPlanner`, `NeverMissTwice` |
+| Morning check-in: sleep hours and quality, steps, creatine and caffeine | `checkin/` |
+
+All numbers (targets, volumes, streaks, the caffeine cutoff) are deterministic code with unit tests;
+nothing here calls an AI. Programs, sessions and check-ins are private to their owner: a partner gets a
+404 like an outsider. In a together session each person logs their own lifts; the warm-up and finisher
+check-offs apply to both.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/training/today` | Next day, open session, nudges, together invites, today's check-in |
+| `GET/PUT /api/training/settings` | Usual time slot, bedtime, creatine and caffeine, step goal |
+| `GET /api/exercises`, `POST /api/exercises` | The library plus household custom exercises; add one |
+| `GET /api/exercises/{id}/alternatives`, `/history` | Swap suggestions; your history with estimated 1RM |
+| `GET /api/program-templates`, `POST /api/programs/from-template/{key}` | Templates; start from one |
+| `POST /api/programs/import/preview`, `POST /api/programs` | Read pasted text; save an imported program |
+| `GET /api/programs/active`, `PUT /api/programs/{id}` | Your program; edit it (ids are kept, so history is too) |
+| `GET /api/programs/{id}/proposals`, `POST .../proposals/refresh` | Pending proposals; check again |
+| `POST /api/proposals/{id}/accept`, `/reject` | Apply one, or never see it again |
+| `POST /api/sessions`, `GET /api/sessions?from=&to=`, `GET/DELETE /api/sessions/{id}` | Start, list, view, discard |
+| `POST /api/sessions/{id}/sets`, `PUT/DELETE .../sets/{setId}` | Log or correct a set |
+| `POST /api/sessions/{id}/swaps` | Swap a slot's exercise for this session, or for good |
+| `PUT /api/sessions/{id}/blocks`, `/time-slot`, `POST .../together`, `.../finish` | Blocks, slot, together, finish |
+| `GET/PUT /api/checkins/{date}` | Your check-in for a day |
 
 ## Deploy to a VPS
 
