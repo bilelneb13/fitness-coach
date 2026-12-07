@@ -148,3 +148,32 @@ p.together { color: #93c5fd; }
 label.check.done { color: var(--muted); text-decoration: line-through; }
 details summary { cursor: pointer; color: var(--muted); }
 .segmented[role=tablist] button { font-size: 0.8rem; }
+
+/* Progress (Phase 4) */
+.chart { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.5rem 0; }
+.chart-plot { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.chart .grid { stroke: var(--line); stroke-width: 1; opacity: 0.6; }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .ref { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart .crosshair { stroke: var(--muted); stroke-width: 1; }
+.chart .ring { stroke: var(--card); stroke-width: 2; }
+.legend { display: flex; gap: 0.9rem; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
+.legend span, .tooltip span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.legend i, .tooltip i { display: inline-block; width: 14px; height: 2px; border-radius: 2px; }
+.legend i.dots, .tooltip i.dots { width: 8px; height: 8px; border-radius: 50%; }
+.tooltip {
+  position: absolute; top: 0; transform: translateX(-50%); pointer-events: none;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.55rem;
+  font-size: 0.8rem; display: flex; flex-direction: column; gap: 0.1rem; white-space: nowrap;
+}
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; margin: 0.5rem 0; }
+.stat { border: 1px solid var(--line); border-radius: 10px; padding: 0.55rem 0.65rem; display: flex; flex-direction: column; gap: 0.1rem; }
+.stat b { font-size: 1.15rem; font-weight: 600; }
+.stat span { font-size: 0.8rem; color: var(--muted); }
+.note { border-left: 3px solid var(--accent); padding: 0.3rem 0 0.3rem 0.75rem; }
+.lift { border-top: 1px solid var(--line); padding-top: 0.6rem; margin-top: 0.6rem; }
+.dir-UP { color: var(--accent); }
+.dir-DOWN { color: #fbbf24; }
+.checkin-banner { border-color: var(--accent); }
+.entries li.slotrow { grid-template-columns: 8.5rem 1fr auto; }

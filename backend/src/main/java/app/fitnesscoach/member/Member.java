@@ -16,7 +16,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.UUID;
 
 /** One person in a household: their login and their profile. */
@@ -85,6 +87,11 @@ public class Member {
     @Column(name = "daily_step_target", nullable = false)
     private int dailyStepTarget = 8000;
 
+    // Progress and coaching (Phase 4)
+
+    @Column(name = "goal_started_on", nullable = false)
+    private LocalDate goalStartedOn = LocalDate.now();
+
     protected Member() {
     }
 
@@ -127,8 +134,25 @@ public class Member {
         return goal;
     }
 
+    /** Changing the goal restarts its clock (used for the recomp review at 8-12 weeks). */
     public void setGoal(Goal goal) {
+        if (this.goal != goal) {
+            this.goalStartedOn = localToday();
+        }
         this.goal = goal;
+    }
+
+    public LocalDate getGoalStartedOn() {
+        return goalStartedOn;
+    }
+
+    /** Today in this person's time zone. */
+    public LocalDate localToday() {
+        try {
+            return LocalDate.now(ZoneId.of(timezone));
+        } catch (RuntimeException e) {
+            return LocalDate.now(ZoneId.of("Europe/Paris"));
+        }
     }
 
     public Sex getSex() {

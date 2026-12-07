@@ -1,5 +1,6 @@
 package app.fitnesscoach.training.session;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
@@ -31,4 +32,15 @@ public interface SetLogRepository extends JpaRepository<SetLog, UUID> {
     List<SetLog> findBySessionIdAndExerciseIdOrderBySetNumber(UUID sessionId, String exerciseId);
 
     List<SetLog> findBySessionIdAndSlotIdOrderBySetNumber(UUID sessionId, UUID slotId);
+
+    /** Every set this member logged in finished sessions between two dates, for progress charts. */
+    @Query("""
+            select new app.fitnesscoach.training.session.DatedSet(s.id, s.date, s.timeSlot, l.exerciseId,
+                   l.weightKg, l.reps)
+            from SetLog l, WorkoutSession s
+            where l.sessionId = s.id and s.memberId = :memberId and s.finishedAt is not null
+              and s.date between :from and :to
+            order by s.date, l.loggedAt
+            """)
+    List<DatedSet> datedSets(UUID memberId, LocalDate from, LocalDate to);
 }

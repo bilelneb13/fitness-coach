@@ -5,11 +5,13 @@ import { HouseholdView } from './HouseholdView'
 import { ProfileForm } from './ProfileForm'
 import { FoodSettingsForm } from './food/FoodSettingsForm'
 import { FoodTab } from './food/FoodTab'
+import { CheckinBanner } from './progress/CheckinBanner'
+import { ProgressTab } from './progress/ProgressTab'
 import { CheckinCard } from './training/CheckinCard'
 import { TrainingSettingsForm } from './training/TrainingSettingsForm'
 import { TrainingTab } from './training/TrainingTab'
 
-type Tab = 'today' | 'food' | 'train' | 'household' | 'profile'
+type Tab = 'today' | 'food' | 'train' | 'progress' | 'profile'
 
 interface Props {
   me: Profile
@@ -28,18 +30,20 @@ export function HomeScreen({ me, onProfileChange, onLogout }: Props) {
       <main>
         {tab === 'today' && (
           <>
+            <CheckinBanner onOpen={() => setTab('progress')} />
             <CheckinCard />
             <BodyLog me={me} />
           </>
         )}
         {tab === 'food' && <FoodTab />}
         {tab === 'train' && <TrainingTab />}
-        {tab === 'household' && <HouseholdView />}
+        {tab === 'progress' && <ProgressTab />}
         {tab === 'profile' && (
           <>
             <ProfileForm me={me} onSaved={onProfileChange} />
             <FoodSettingsForm />
             <TrainingSettingsForm />
+            <HouseholdView />
           </>
         )}
       </main>
@@ -47,7 +51,7 @@ export function HomeScreen({ me, onProfileChange, onLogout }: Props) {
         <button className={tab === 'today' ? 'active' : ''} onClick={() => setTab('today')}>Today</button>
         <button className={tab === 'food' ? 'active' : ''} onClick={() => setTab('food')}>Food</button>
         <button className={tab === 'train' ? 'active' : ''} onClick={() => setTab('train')}>Train</button>
-        <button className={tab === 'household' ? 'active' : ''} onClick={() => setTab('household')}>Household</button>
+        <button className={tab === 'progress' ? 'active' : ''} onClick={() => setTab('progress')}>Progress</button>
         <button className={tab === 'profile' ? 'active' : ''} onClick={() => setTab('profile')}>Profile</button>
       </nav>
     </div>
