@@ -5,8 +5,8 @@ shopping list will be shared; weight and measurements are private to each person
 choose to share them.
 
 Done so far: the Phase 0 foundation (sign-up and sign-in, the household with its two profiles,
-body data logging with privacy rules, an installable web app, deployment and backups) and Phase 2,
-training (see below). Food, progress and coaching come in the next phases.
+body data logging with privacy rules, an installable web app, deployment and backups), Phase 2,
+training, and Phase 3, food (see below). Progress and coaching come next.
 
 ## Layout
 
@@ -94,13 +94,60 @@ check-offs apply to both.
 | `PUT /api/sessions/{id}/blocks`, `/time-slot`, `POST .../together`, `.../finish` | Blocks, slot, together, finish |
 | `GET/PUT /api/checkins/{date}` | Your check-in for a day |
 
+## Food (Phase 3)
+
+The plan is the log: planned portions count as eaten, and each person only taps what changed.
+
+| Piece | Where |
+| --- | --- |
+| Food table, values per 100 g from CIQUAL and USDA, tagged for food rules and shop aisle (in code) | `food/catalog/FoodCatalog.java` |
+| Household custom foods from a package label (calories checked against the macros) | `CustomFood`, `POST /api/foods` |
+| Pasted ingredient lines ("500 g chicken breast", "2 tbsp olive oil", "1 c.à.s huile d'olive") matched to foods | `RecipeTextParser`, `FoodNames` |
+| Whole-pot macros from the ingredients | `RecipeMath`, `Unit` |
+| Daily targets: Mifflin-St Jeor, activity factor, goal pace, calorie floors, protein 1.8–2.0 g/kg | `TargetCalculator` |
+| Pot split per person from their targets; how much to cook; practical units (ladles) | `PortionSplitter` |
+| Hard food rules (halal, no pork, vegetarian, allergies) and soft dislikes | `FoodRule`, `RuleChecker` |
+| Meal timing around the training slot, whey top-up when protein falls short | `MealTiming`, `ProteinTopUp` |
+| Rough estimates for meals out | `OutsideMeal` |
+| Shopping list from the week's pots | `ShoppingList` |
+| AI recipe ideas (Claude API) | `food/ai/SuggestionService.java` |
+
+Every number is deterministic Java with unit tests. The AI only proposes recipes: it picks foods and grams
+from a list that already leaves out everyone's hard-rule foods. Java checks each idea again, drops any that
+break a rule or name an unknown food, and computes all calories and macros. Nothing is saved until someone
+taps "Save". Without `ANTHROPIC_API_KEY` the suggest button answers 503 and everything else works.
+
+Who sees what: recipes, the week plan, portions and the shopping list are shared by the household (either
+person can log a change on the other's portion). Your targets, food settings, extras and day totals are
+yours alone. A hard rule of anyone who eats a portion blocks planning that recipe for them.
+
+A pot belongs to the week it feeds: a Sunday batch for Monday-to-Thursday lunches shows in that week's plan
+and on that week's shopping list.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/foods?q=`, `POST /api/foods` | Search the food table; add a custom food |
+| `GET/PUT /api/food/profile` | Your food rules, dislikes, activity, goal pace, targets and the calculated suggestion |
+| `PUT /api/food/targets`, `POST /api/food/targets/accept-suggested` | Type your targets, or save the calculated ones |
+| `GET/POST /api/recipes`, `GET/PUT/DELETE /api/recipes/{id}` | Household recipes with computed macros and rule warnings |
+| `POST /api/recipes/parse` | Preview pasted ingredient lines |
+| `POST /api/recipes/suggest` | Three AI ideas, checked and computed in Java, not saved |
+| `GET /api/food/week?date=` | The household's week |
+| `POST /api/food/cooks/preview`, `POST /api/food/cooks` | Split a pot (batch or tonight), then save it |
+| `PUT /api/food/cooks/{id}/units`, `DELETE /api/food/cooks/{id}` | Count the pot in ladles; remove it from the plan |
+| `GET /api/food/day/{date}` | Your day: portions, extras, totals, timing tips, whey suggestion |
+| `PUT /api/food/portions/{id}` | Declare a change: more, less, skipped, swapped, ate out |
+| `POST /api/food/extras`, `DELETE /api/food/extras/{id}`, `POST /api/food/day/{date}/whey` | Things eaten on top of the plan |
+| `GET /api/food/outside-meals` | Preset estimates for meals out |
+| `GET /api/shopping?week=`, `PUT /api/shopping/checks`, `/api/shopping/extras` | The shared shopping list |
+
 ## Deploy to a VPS
 
 1. A small EU VPS with Docker and the Compose plugin; point your domain's DNS at it.
 2. Clone the repo to `/opt/coach`, then:
    ```bash
    cd /opt/coach/deploy
-   cp .env.example .env    # set DOMAIN and POSTGRES_PASSWORD
+   cp .env.example .env    # set DOMAIN and POSTGRES_PASSWORD (ANTHROPIC_API_KEY for AI recipe ideas)
    docker compose up -d --build
    ```
    Caddy gets the HTTPS certificate on its own.

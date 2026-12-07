@@ -36,3 +36,6 @@ management:
 coach:
   allow-new-households: ${COACH_ALLOW_NEW_HOUSEHOLDS:true}
   max-household-members: ${COACH_MAX_HOUSEHOLD_MEMBERS:2}
+  ai:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${COACH_AI_MODEL:claude-opus-5-5}
