@@ -23,8 +23,17 @@ public class HouseholdController {
 
     private final MemberRepository members;
 
-    public HouseholdController(MemberRepository members) {
+    private final DashboardService dashboard;
+
+    /** Both people's week: completion and personal bests only, never body data. */
+    @GetMapping("/dashboard")
+    public DashboardService.Dashboard dashboard(CurrentMember me) {
+        return dashboard.dashboard(me.id());
+    }
+
+    public HouseholdController(MemberRepository members, DashboardService dashboard) {
         this.members = members;
+        this.dashboard = dashboard;
     }
 
     public record MemberSummary(UUID id, String displayName, Goal goal, boolean me) {

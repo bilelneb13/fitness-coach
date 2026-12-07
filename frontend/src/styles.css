@@ -177,3 +177,17 @@ details summary { cursor: pointer; color: var(--muted); }
 .dir-DOWN { color: #fbbf24; }
 .checkin-banner { border-color: var(--accent); }
 .entries li.slotrow { grid-template-columns: 8.5rem 1fr auto; }
+
+/* Motivation (Phase 5) */
+.life { border-color: #fbbf24; }
+.life.danger { border-color: var(--danger); }
+.plan { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.feed { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.feed li { display: grid; grid-template-columns: 1.4rem 1fr auto; gap: 0.5rem; padding: 0.4rem 0; border-bottom: 1px solid var(--line); font-size: 0.9rem; align-items: baseline; }
+.feed li:last-child { border-bottom: none; }
+.feed .icon { color: var(--muted); text-align: center; }
+.feed .win-BEST .icon, .feed .win-WEEK_DONE .icon { color: var(--accent); }
+.estimate-lines li { grid-template-columns: 1fr 5rem 4.5rem; }
+input[type=range] { padding: 0; accent-color: var(--accent); }
+.filepick { flex: 0 1 auto; border: 1px dashed var(--line); border-radius: 10px; padding: 0.55rem 0.8rem; cursor: pointer; }
+.filepick input { position: absolute; opacity: 0; width: 1px; height: 1px; }

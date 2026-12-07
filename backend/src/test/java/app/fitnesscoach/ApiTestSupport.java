@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * Base for API tests. They run against a real PostgreSQL (see README: local database or the CI service),
  * and every test starts from empty tables.
  */
-@SpringBootTest
+@SpringBootTest(properties = "coach.push.scheduler-enabled=false")
 @AutoConfigureMockMvc
 public abstract class ApiTestSupport {
 
