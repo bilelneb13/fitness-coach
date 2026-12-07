@@ -6,7 +6,8 @@ choose to share them.
 
 Done so far: the Phase 0 foundation (sign-up and sign-in, the household with its two profiles,
 body data logging with privacy rules, an installable web app, deployment and backups), Phase 2,
-training, and Phase 3, food (see below). Progress and coaching come next.
+training, Phase 3, food, and Phase 4, progress and coaching (see below). Motivation (push notifications,
+couple dashboard) and the extra AI flows come next.
 
 ## Layout
 
@@ -141,13 +142,43 @@ and on that week's shopping list.
 | `GET /api/food/outside-meals` | Preset estimates for meals out |
 | `GET /api/shopping?week=`, `PUT /api/shopping/checks`, `/api/shopping/extras` | The shared shopping list |
 
+## Progress and coaching (Phase 4)
+
+The coach never changes anything on its own: every change is a proposal you accept or decline with one tap.
+All numbers are deterministic Java with unit tests; the AI only writes the weekly note around them.
+
+| Piece | Where |
+| --- | --- |
+| Weight trend: smoothed line (10% a day, gap-aware), weekly rate from a line through 14 days of weigh-ins (needs 4) | `progress/WeightTrend.java` |
+| Waist and hips: change over 4 weeks from a line through 5 weeks of entries | `MeasurementTrend` |
+| Strength per main lift: best estimated 1RM per session (Epley, ≤12 reps), 4-week change, "best before the break" | `StrengthTrend`, `LiftReference` |
+| Sleep: 7-night averages and poor nights (under 6 h or rated 1–2) | `SleepSummary` |
+| Best training slot, compared against each lift's own trend so a comeback doesn't bias it | `SlotInsight` |
+| On-track band per goal (fat loss pace, lean bulk +0.1–0.5%/week, recomp ±0.25%) | `GoalPace` |
+| Sunday check-in decisions: calorie nudges of 100–150 kcal, no cut after 2 poor nights, under 80% meals on plan, within 2 weeks of a change, or at the calorie floor; recomp-to-lean-bulk review at 8 weeks or when a lift is back to its pre-break best | `coach/WeeklyReview.java` |
+| Applying a calorie change: protein stays, carbs (then fat) absorb it, never below the floor | `CoachService.adjustTargets` |
+| Weekly note: Claude writes 2–4 sentences in your tone from facts Java computed; a template without an API key | `CoachNoteWriter`, `ClaudeCoachWriter` |
+
+The check-in reviews the current week on Sunday and the last full week (Monday to Sunday) on other days. A turned-down
+proposal isn't repeated that week (the recomp review comes back after 4 weeks). Everything here is private to its owner:
+there is no endpoint for someone else's progress or check-in.
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/progress?days=90` | Weight, waist and hips, main lifts, sleep and best slot (14 to 366 days) |
+| `PUT /api/progress/lift-references/{exerciseId}` | Your best before the break for a lift (`{"e1rmKg": null}` clears it) |
+| `GET /api/coach/checkin` | The week's check-in; brings its proposals up to date |
+| `GET /api/coach/summary` | Pending proposals and whether the note is written, for the Today tab |
+| `POST /api/coach/checkin/note` | Writes the week's note once (later calls return the same note) |
+| `POST /api/coach/proposals/{id}/accept`, `/reject` | Apply a proposal, or decline it |
+
 ## Deploy to a VPS
 
 1. A small EU VPS with Docker and the Compose plugin; point your domain's DNS at it.
 2. Clone the repo to `/opt/coach`, then:
    ```bash
    cd /opt/coach/deploy
-   cp .env.example .env    # set DOMAIN and POSTGRES_PASSWORD (ANTHROPIC_API_KEY for AI recipe ideas)
+   cp .env.example .env    # set DOMAIN and POSTGRES_PASSWORD (ANTHROPIC_API_KEY for AI recipe ideas and weekly notes)
    docker compose up -d --build
    ```
    Caddy gets the HTTPS certificate on its own.

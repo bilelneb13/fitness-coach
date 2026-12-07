@@ -122,6 +122,11 @@ public class FoodProfile {
         this.updatedAt = Instant.now();
     }
 
+    public void setGoalPacePct(BigDecimal goalPacePct) {
+        this.goalPacePct = goalPacePct;
+        this.updatedAt = Instant.now();
+    }
+
     public void setTargets(Integer kcal, Integer protein, Integer carbs, Integer fat) {
         this.kcalTarget = kcal;
         this.proteinTarget = protein;
