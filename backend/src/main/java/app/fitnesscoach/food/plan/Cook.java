@@ -78,6 +78,15 @@ public class Cook {
         portions.add(p);
     }
 
+    /**
+     * The week a pot belongs to, for the plan and the shopping list: the week of its first portion. A batch
+     * cooked on Sunday for Monday-to-Thursday lunches belongs to the week it feeds, so it goes on that week's
+     * shopping list.
+     */
+    public LocalDate firstMealDate() {
+        return portions.stream().map(Portion::getEatDate).min(LocalDate::compareTo).orElse(cookDate);
+    }
+
     public void setUnits(BigDecimal totalUnits, String unitName) {
         this.totalUnits = totalUnits;
         this.unitName = unitName;

@@ -210,7 +210,8 @@ public class PlanService {
         List<PortionLine> lines = new ArrayList<>();
         for (Cook c : weekCooks) {
             CookSummary s = summary(c, cache.recipe(c.getRecipeId()), cache.total(c.getRecipeId()), names);
-            if (!c.getCookDate().isBefore(start)) {
+            LocalDate first = c.firstMealDate();
+            if (!first.isBefore(start) && !first.isAfter(end)) {
                 summaries.add(s);
             }
             s.portions().stream().filter(l -> !l.date().isBefore(start) && !l.date().isAfter(end)).forEach(lines::add);

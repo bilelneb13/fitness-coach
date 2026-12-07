@@ -216,13 +216,18 @@ class FoodApiTest extends ApiTestSupport {
 
         mvc.perform(get("/api/food/week?date=2026-11-04").session(bilel.http()))
                 .andExpect(jsonPath("$.start").value(MONDAY))
-                .andExpect(jsonPath("$.cooks", hasSize(0))) // cooked on Sunday, the week before
+                .andExpect(jsonPath("$.cooks", hasSize(1))) // cooked on Sunday, belongs to the week it feeds
                 .andExpect(jsonPath("$.portions", hasSize(8)))
                 .andExpect(jsonPath("$.members", hasSize(2)));
         mvc.perform(get("/api/food/week?date=2026-11-04").session(outsider.http()))
                 .andExpect(jsonPath("$.portions", hasSize(0)));
         mvc.perform(get("/api/food/week?date=2026-10-27").session(bilel.http()))
-                .andExpect(jsonPath("$.cooks", hasSize(1)));
+                .andExpect(jsonPath("$.cooks", hasSize(0)));
+        // ...and on that week's shopping list
+        mvc.perform(get("/api/shopping?week=" + MONDAY).session(partner.http()))
+                .andExpect(jsonPath("$.cooks").value(1));
+        mvc.perform(get("/api/shopping?week=2026-10-27").session(partner.http()))
+                .andExpect(jsonPath("$.cooks").value(0));
 
         // A second plan for the same person and meal is refused
         send(bilel, post("/api/food/cooks"), "{\"recipeId\":\"%s\",\"mode\":\"TONIGHT\",\"cookDate\":\"%s\",\"portions\":%s}"

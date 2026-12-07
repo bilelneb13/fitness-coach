@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The household's shopping list for a week, built from the pots cooked that week, plus lines added by hand. */
+/** The household's shopping list for a week, built from the pots that feed that week, plus lines added by hand. */
 @Service
 public class ShoppingService {
 
@@ -57,8 +57,11 @@ public class ShoppingService {
         Member me = members.get(memberId);
         UUID household = me.getHousehold().getId();
         LocalDate start = anyDay.with(DayOfWeek.MONDAY);
-        List<Cook> weekCooks = cooks.findByHouseholdIdAndCookDateBetweenOrderByCookDate(household, start,
-                start.plusDays(6));
+        LocalDate end = start.plusDays(6);
+        // Pots belong to the week they feed (a Sunday batch for the week ahead is on that week's list).
+        List<Cook> weekCooks = cooks.findByHouseholdIdAndCookDateBetweenOrderByCookDate(household, start.minusDays(6),
+                end).stream().filter(c -> !c.firstMealDate().isBefore(start) && !c.firstMealDate().isAfter(end))
+                .toList();
         List<ShoppingList.Need> needs = new ArrayList<>();
         for (Cook c : weekCooks) {
             Recipe r = recipes.findById(c.getRecipeId()).orElse(null);
