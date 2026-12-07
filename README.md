@@ -172,6 +172,36 @@ there is no endpoint for someone else's progress or check-in.
 | `POST /api/coach/checkin/note` | Writes the week's note once (later calls return the same note) |
 | `POST /api/coach/proposals/{id}/accept`, `/reject` | Apply a proposal, or decline it |
 
+## Motivation and extra AI (Phase 5)
+
+| Piece | Where |
+| --- | --- |
+| Web push with no third-party service: RFC 8291 encryption and RFC 8292 VAPID signing in plain JDK crypto, tested against the RFC's vector. The VAPID key pair is generated on first start and kept in `app_settings` unless you set it | `push/WebPushCrypto`, `Vapid`, `VapidKeys` |
+| Which notification goes out when: at most 3 a day, never in quiet hours (they can wrap past midnight), a missed window is skipped rather than sent late; order of importance is Sunday check-in, never miss twice, morning plan, evening nudge (only when the check-in or creatine is missing). Ill or travelling: lighter morning text, no nudges | `push/NotificationPlanner.java` |
+| Scheduler: every 5 minutes, per person in their time zone; a unique key per notification stops repeats | `NotificationScheduler`, `NotificationService` |
+| Injury check: red flags (pain 7/10 or more, sharp pain, numbness, pain at rest, swelling after a fall, can't use it) mean "see a doctor or physio" and no workaround. Otherwise: swaps that don't load the area (machines first), 60% / 80% / normal over 3 weeks, the 3/10 pain rule | `life/InjuryTriage`, `BodyArea` |
+| Illness: the neck check (cold above the neck and no fever means a light session is OK), one tap to eat at maintenance, usual targets come back when you're better. The weekly review proposes no calorie cut while you're ill or away | `life/IllnessPlan`, `LifeEventService` |
+| Travel or a busy week: 2 short sessions, a no-gym or hotel-gym circuit, protein, steps | `life/TravelPlan` |
+| Couple dashboard and wins feed: sessions, warm-ups, cardio, a shared session goal, new bests, full weeks and streaks. Completion only: no endpoint here touches body data | `household/Wins`, `DashboardService` |
+| Meal estimate from words or a photo: Claude (fast model) picks foods from the table with grams, or typical dishes with portions; Java computes the calories | `food/ai/MealEstimateService` |
+| Recipe from a link: schema.org JSON-LD first, Claude reads the page only when there is none. Fetches public addresses only (no private or local networks), at most 3 redirects and 2 MB | `food/ai/RecipeImportService`, `RecipeHtml` |
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/notifications/config` | VAPID public key, your device count and settings |
+| `POST /api/notifications/subscriptions`, `/subscriptions/remove` | Add or remove this browser |
+| `POST /api/notifications/test` | Sends a test to your devices (outside the daily cap) |
+| `GET`, `PUT /api/notifications/settings` | On/off, quiet hours, morning and evening times |
+| `GET /api/notifications/recent` | Your last 20 notifications |
+| `GET /api/life-events/options`, `/active` | Questions, and what's going on now |
+| `POST /api/life-events/preview`, `POST /api/life-events` | See the plan, then start it |
+| `POST /api/life-events/{id}/maintenance`, `/end` | Eat at maintenance while ill; end it |
+| `GET /api/household/dashboard` | The household's week and wins |
+| `POST /api/food/estimate` | `{"text", "image" (base64 JPEG/PNG/WebP, 5 MB max), "mediaType"}` |
+| `POST /api/recipes/import` | `{"url"}`: name, ingredients, steps, and the macro preview |
+
+On iPhone, push only works once the app is added to the home screen (iOS 16.4 and later).
+
 ## Deploy to a VPS
 
 1. A small EU VPS with Docker and the Compose plugin; point your domain's DNS at it.

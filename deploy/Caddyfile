@@ -14,7 +14,7 @@
 	}
 
 	# The service worker and manifest must not be cached, or updates never reach the phone.
-	@nocache path /sw.js /registerSW.js /manifest.webmanifest /index.html
+	@nocache path /sw.js /push-sw.js /registerSW.js /manifest.webmanifest /index.html
 	header @nocache Cache-Control "no-cache"
 
 	@assets path /assets/*

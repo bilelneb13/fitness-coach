@@ -39,3 +39,9 @@ coach:
   ai:
     api-key: ${ANTHROPIC_API_KEY:}
     model: ${COACH_AI_MODEL:claude-opus-5-5}
+    fast-model: ${COACH_AI_FAST_MODEL:claude-haiku-5-5}
+  push:
+    vapid-public-key: ${COACH_VAPID_PUBLIC_KEY:}
+    vapid-private-key: ${COACH_VAPID_PRIVATE_KEY:}
+    subject: ${COACH_PUSH_SUBJECT:mailto:coach@example.com}
+    scheduler-enabled: ${COACH_PUSH_SCHEDULER:true}

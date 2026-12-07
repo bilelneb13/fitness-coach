@@ -4,6 +4,7 @@ import {
   type Food, type IngredientInput, type MealType, type Recipe, type Unit,
 } from '../../lib/food'
 import { parseNumber } from '../../lib/format'
+import { foodAi } from '../../lib/motivation'
 import { FoodPicker } from './FoodPicker'
 
 interface Row {
@@ -35,6 +36,8 @@ export function RecipeEditor({ recipe, onSaved, onCancel }: Props) {
   const [warnings, setWarnings] = useState<string[]>(recipe?.ruleWarnings ?? [])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [link, setLink] = useState('')
+  const [imported, setImported] = useState<string | null>(null)
 
   // Existing rows only know the food id: fetch full foods lazily so the live preview has values.
   function fromView(i: Recipe['ingredients'][number]): Row {
@@ -46,25 +49,45 @@ export function RecipeEditor({ recipe, onSaved, onCancel }: Props) {
 
   const fullFood = (f: Food | null) => (f && foodsById[f.id]) || (f && 'kcal' in f ? f : null)
 
+  const addPreview = async (preview: Awaited<ReturnType<typeof food.parse>>) => {
+    const ids = preview.lines.map((l) => l.foodId).filter((x): x is string => !!x)
+    const known = { ...foodsById }
+    await Promise.all([...new Set(ids)].filter((id) => !known[id]).map(async (id) => {
+      const found = (await food.foods(preview.lines.find((l) => l.foodId === id)!.foodName ?? id)).find((f) => f.id === id)
+      if (found) known[id] = found
+    }))
+    setFoodsById(known)
+    setRows([...rows, ...preview.lines.map((l) => ({
+      food: l.foodId ? known[l.foodId] ?? ({ id: l.foodId, name: l.foodName } as Food) : null,
+      label: l.text, quantity: String(l.quantity), unit: l.unit, problem: l.problem,
+    }))])
+    setWarnings(preview.warnings)
+  }
+
   const readPaste = async () => {
     setBusy(true)
     try {
-      const preview = await food.parse(paste)
-      const ids = preview.lines.map((l) => l.foodId).filter((x): x is string => !!x)
-      const known = { ...foodsById }
-      await Promise.all([...new Set(ids)].filter((id) => !known[id]).map(async (id) => {
-        const found = (await food.foods(preview.lines.find((l) => l.foodId === id)!.foodName ?? id)).find((f) => f.id === id)
-        if (found) known[id] = found
-      }))
-      setFoodsById(known)
-      setRows([...rows, ...preview.lines.map((l) => ({
-        food: l.foodId ? known[l.foodId] ?? ({ id: l.foodId, name: l.foodName } as Food) : null,
-        label: l.text, quantity: String(l.quantity), unit: l.unit, problem: l.problem,
-      }))])
-      setWarnings(preview.warnings)
+      await addPreview(await food.parse(paste))
       setPaste('')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not read the ingredients')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const importLink = async () => {
+    setBusy(true); setError(null); setImported(null)
+    try {
+      const r = await foodAi.importRecipe(link.trim())
+      if (!name.trim()) setName(r.name)
+      if (!steps.trim() && r.steps) setSteps(r.steps)
+      await addPreview(r.preview)
+      setImported(`Imported ${r.preview.lines.length} ingredients${r.servings ? ` (the page says ${r.servings} servings)` : ''}`
+        + `${r.byAi ? '. The page had no recipe data, so AI read it: check the amounts' : ''}.`)
+      setLink('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not import that page')
     } finally {
       setBusy(false)
     }
@@ -107,6 +130,14 @@ export function RecipeEditor({ recipe, onSaved, onCancel }: Props) {
         ))}
       </div>
       <label className="check"><input type="checkbox" checked={batch} onChange={(e) => setBatch(e.target.checked)} />Keeps 3–4 days in the fridge (good for batch lunches)</label>
+
+      {!recipe && (
+        <div className="row logrow">
+          <label>Import from a link<input type="url" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" /></label>
+          <button disabled={!link.trim() || busy} onClick={importLink}>Import</button>
+        </div>
+      )}
+      {imported && <p className="small muted">{imported}</p>}
 
       <label>
         Paste ingredients, one per line

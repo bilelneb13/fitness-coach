@@ -8,6 +8,8 @@ import app.fitnesscoach.food.plan.Portion;
 import app.fitnesscoach.food.plan.PortionRepository;
 import app.fitnesscoach.food.rules.FoodProfile;
 import app.fitnesscoach.food.rules.FoodProfileRepository;
+import app.fitnesscoach.life.LifeEventKind;
+import app.fitnesscoach.life.LifeEventService;
 import app.fitnesscoach.member.Member;
 import app.fitnesscoach.member.MemberRepository;
 import app.fitnesscoach.member.Sex;
@@ -59,11 +61,13 @@ public class CoachService {
     private final CoachProposalRepository proposals;
     private final WeeklyNoteRepository notes;
     private final CoachNoteWriter noteWriter;
+    private final LifeEventService lifeEvents;
 
     public CoachService(MemberRepository members, ProgressData data, FoodProfileRepository foodProfiles,
                         FoodProfileService foodProfileService, PortionRepository portions,
                         WorkoutSessionRepository sessions, DailyCheckinRepository checkins, ProgramService programs,
-                        CoachProposalRepository proposals, WeeklyNoteRepository notes, CoachNoteWriter noteWriter) {
+                        CoachProposalRepository proposals, WeeklyNoteRepository notes, CoachNoteWriter noteWriter,
+                        LifeEventService lifeEvents) {
         this.members = members;
         this.data = data;
         this.foodProfiles = foodProfiles;
@@ -75,6 +79,7 @@ public class CoachService {
         this.proposals = proposals;
         this.notes = notes;
         this.noteWriter = noteWriter;
+        this.lifeEvents = lifeEvents;
     }
 
     // ---- views ----
@@ -267,6 +272,18 @@ public class CoachService {
                 (int) lifts.stream().filter(l -> l.direction() == StrengthTrend.Direction.DOWN).count(),
                 lifts.stream().filter(LiftLine::backToReference).map(LiftLine::name).toList(),
                 sleep.poorNights7(), adherence.mealsPlanned(), adherence.mealsOnPlan(), weeksOnGoal, recentKcal));
+
+        var away = lifeEvents.activeKind(me.getId(), today)
+                .filter(k -> k == LifeEventKind.ILLNESS || k == LifeEventKind.TRAVEL);
+        if (away.isPresent() && result.proposals().stream().anyMatch(p -> p.kind() == ProposalKind.KCAL_CHANGE)) {
+            List<WeeklyReview.Candidate> kept = result.proposals().stream()
+                    .filter(p -> p.kind() != ProposalKind.KCAL_CHANGE).toList();
+            List<String> notes = new java.util.ArrayList<>(result.notes());
+            notes.add(away.get() == LifeEventKind.ILLNESS
+                    ? "No calorie changes while you're ill. The coach looks again once you're better."
+                    : "No calorie changes while you're away. The coach looks again once you're back.");
+            result = new WeeklyReview.Result(result.verdict(), result.headline(), kept, notes);
+        }
 
         WeekStats stats = new WeekStats(
                 new WeightLine(weight.latestTrendKg(), weight.weeklyChangeKg(), weight.weeklyChangePct(),

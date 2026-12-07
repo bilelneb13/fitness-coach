@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'push-sw.js'],
       manifest: {
         name: 'Coach',
         short_name: 'Coach',
@@ -28,6 +28,8 @@ export default defineConfig({
       workbox: {
         // Never cache API calls: data must always be fresh and private.
         navigateFallbackDenylist: [/^\/api\//, /^\/actuator\//],
+        // Push and notification-click handlers (public/push-sw.js).
+        importScripts: ['push-sw.js'],
       },
     }),
   ],

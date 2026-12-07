@@ -92,6 +92,23 @@ public class Member {
     @Column(name = "goal_started_on", nullable = false)
     private LocalDate goalStartedOn = LocalDate.now();
 
+    // Notifications (Phase 5)
+
+    @Column(name = "notifications_on", nullable = false)
+    private boolean notificationsOn = true;
+
+    @Column(name = "quiet_start", nullable = false)
+    private LocalTime quietStart = LocalTime.of(21, 30);
+
+    @Column(name = "quiet_end", nullable = false)
+    private LocalTime quietEnd = LocalTime.of(7, 30);
+
+    @Column(name = "morning_push_at", nullable = false)
+    private LocalTime morningPushAt = LocalTime.of(7, 45);
+
+    @Column(name = "evening_push_at", nullable = false)
+    private LocalTime eveningPushAt = LocalTime.of(20, 0);
+
     protected Member() {
     }
 
@@ -140,6 +157,44 @@ public class Member {
             this.goalStartedOn = localToday();
         }
         this.goal = goal;
+    }
+
+    public boolean isNotificationsOn() {
+        return notificationsOn;
+    }
+
+    public LocalTime getQuietStart() {
+        return quietStart;
+    }
+
+    public LocalTime getQuietEnd() {
+        return quietEnd;
+    }
+
+    public LocalTime getMorningPushAt() {
+        return morningPushAt;
+    }
+
+    public LocalTime getEveningPushAt() {
+        return eveningPushAt;
+    }
+
+    public void updateNotificationSettings(boolean on, LocalTime quietStart, LocalTime quietEnd, LocalTime morningAt,
+                                           LocalTime eveningAt) {
+        this.notificationsOn = on;
+        this.quietStart = quietStart;
+        this.quietEnd = quietEnd;
+        this.morningPushAt = morningAt;
+        this.eveningPushAt = eveningAt;
+    }
+
+    /** Now in this person's time zone. */
+    public java.time.LocalDateTime localNow(java.time.Instant at) {
+        try {
+            return java.time.LocalDateTime.ofInstant(at, ZoneId.of(timezone));
+        } catch (RuntimeException e) {
+            return java.time.LocalDateTime.ofInstant(at, ZoneId.of("Europe/Paris"));
+        }
     }
 
     public LocalDate getGoalStartedOn() {
