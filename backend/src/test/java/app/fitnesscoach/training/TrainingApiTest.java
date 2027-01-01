@@ -316,6 +316,38 @@ class TrainingApiTest extends ApiTestSupport {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void restTakenAndExerciseSettingsAreKept() throws Exception {
+        String program = adoptUpperLower(partner);
+        String day = JsonPath.read(program, "$.days[0].id");
+        String slot = JsonPath.read(program, "$.days[0].slots[0].id");
+        String s = JsonPath.read(start(partner, day, null), "$.id");
+
+        logSet(partner, s, slot, "dumbbell-bench-press", 20, 10);
+        postJson(partner, "/api/sessions/" + s + "/sets",
+                "{\"slotId\":\"%s\",\"exerciseId\":\"dumbbell-bench-press\",\"weightKg\":21.75,\"reps\":9,\"restSeconds\":125}"
+                        .formatted(slot)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercises[0].logged[0].restSeconds").value(nullValue()))
+                .andExpect(jsonPath("$.exercises[0].logged[1].weightKg").value(21.75))
+                .andExpect(jsonPath("$.exercises[0].logged[1].restSeconds").value(125))
+                .andExpect(jsonPath("$.exercises[0].logged[1].restEstimated").value(false));
+        postJson(partner, "/api/sessions/" + s + "/sets",
+                "{\"slotId\":\"%s\",\"exerciseId\":\"dumbbell-bench-press\",\"weightKg\":20,\"reps\":9,\"restSeconds\":-1}"
+                        .formatted(slot)).andExpect(status().isBadRequest());
+
+        String settings = "/api/sessions/" + s + "/slots/" + slot + "/settings";
+        putJson(partner, settings, "{\"restSeconds\":150,\"weightStepKg\":0.5}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercises[0].restSeconds").value(150))
+                .andExpect(jsonPath("$.exercises[0].weightStepKg").value(0.5));
+        mvc.perform(get("/api/programs/active").session(partner.http()))
+                .andExpect(jsonPath("$.days[0].slots[0].restSeconds").value(150))
+                .andExpect(jsonPath("$.days[0].slots[0].weightStepKg").value(0.5));
+        putJson(partner, settings, "{\"restSeconds\":90}").andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercises[0].restSeconds").value(90))
+                .andExpect(jsonPath("$.exercises[0].weightStepKg").value(0.5));
+        putJson(bilel, settings, "{\"restSeconds\":60,\"weightStepKg\":5}").andExpect(status().isNotFound());
+    }
+
     // ---- check-ins ----
 
     @Test

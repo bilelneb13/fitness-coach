@@ -110,6 +110,9 @@ export interface SetView {
   weightKg: number
   reps: number
   rir: number | null
+  /** Seconds rested before this set; null when unknown. */
+  restSeconds: number | null
+  restEstimated: boolean
 }
 
 export interface LastTime {
@@ -134,6 +137,7 @@ export interface SessionExercise {
   repMin: number
   repMax: number
   restSeconds: number | null
+  weightStepKg: number
   target: Target
   lastTime: LastTime | null
   slotLastTime: LastTime | null
@@ -154,6 +158,8 @@ export interface Session {
   programDayId: string | null
   timeSlot: TimeSlot
   finished: boolean
+  startedAt: string
+  finishedAt: string | null
   leadWith: Block | null
   together: { id: string; partners: string[] } | null
   mobility: { plan: { drills: Drill[]; fullSeconds: number; minimumSeconds: number }; status: BlockStatus | null }
@@ -232,6 +238,22 @@ export interface HistoryEntry {
   estimatedOneRepMaxKg: number
 }
 
+/** Only what changed; the rest is left as it is. */
+export interface SlotSettings {
+  restSeconds?: number
+  weightStepKg?: number
+}
+
+export interface NewSet {
+  slotId: string | null
+  exerciseId: string
+  weightKg: number
+  reps: number
+  rir: number | null
+  restSeconds: number | null
+  restEstimated: boolean
+}
+
 /** Get without a body for 204: null means "nothing yet". */
 async function optional<T>(path: string): Promise<T | null> {
   const result = await request<T | undefined>('GET', path)
@@ -270,11 +292,13 @@ export const training = {
   trainTogether: (id: string) => request<Session>('POST', `/api/sessions/${id}/together`),
   setBlocks: (id: string, blocks: { mobility?: BlockStatus; cardio?: BlockStatus }) =>
     request<Session>('PUT', `/api/sessions/${id}/blocks`, blocks),
-  logSet: (id: string, set: { slotId: string | null; exerciseId: string; weightKg: number; reps: number; rir: number | null }) =>
+  logSet: (id: string, set: NewSet) =>
     request<Session>('POST', `/api/sessions/${id}/sets`, set),
   updateSet: (id: string, setId: string, set: { weightKg: number; reps: number; rir: number | null }) =>
     request<Session>('PUT', `/api/sessions/${id}/sets/${setId}`, set),
   deleteSet: (id: string, setId: string) => request<Session>('DELETE', `/api/sessions/${id}/sets/${setId}`),
+  slotSettings: (id: string, slotId: string, settings: SlotSettings) =>
+    request<Session>('PUT', `/api/sessions/${id}/slots/${slotId}/settings`, settings),
   swap: (id: string, slotId: string, exerciseId: string, permanent: boolean) =>
     request<Session>('POST', `/api/sessions/${id}/swaps`, { slotId, exerciseId, permanent }),
 

@@ -24,6 +24,7 @@ import app.fitnesscoach.training.session.SessionViews.SessionView;
 import app.fitnesscoach.training.session.SessionViews.SetRequest;
 import app.fitnesscoach.training.session.SessionViews.SetUpdate;
 import app.fitnesscoach.training.session.SessionViews.SetView;
+import app.fitnesscoach.training.session.SessionViews.SlotSettingsRequest;
 import app.fitnesscoach.training.session.SessionViews.StartRequest;
 import app.fitnesscoach.training.session.SessionViews.SwapRequest;
 import app.fitnesscoach.training.session.SessionViews.TogetherView;
@@ -188,8 +189,7 @@ public class SessionService {
         WorkoutSession session = owned(memberId, sessionId);
         library.requireKnown(me.getHousehold().getId(), request.exerciseId());
         if (request.slotId() != null) {
-            dayOf(session).flatMap(d -> d.getSlots().stream().filter(s -> s.getId().equals(request.slotId())).findFirst())
-                    .orElseThrow(() -> new BadRequestException("That exercise is not part of this session's day"));
+            slotOf(session, request.slotId());
         }
         List<SetLog> existing = request.slotId() != null
                 ? sets.findBySessionIdAndSlotIdOrderBySetNumber(sessionId, request.slotId())
@@ -197,7 +197,7 @@ public class SessionService {
                         .filter(l -> l.getSlotId() == null).toList();
         int number = existing.stream().mapToInt(SetLog::getSetNumber).max().orElse(0) + 1;
         sets.save(new SetLog(sessionId, request.slotId(), request.exerciseId(), number, request.weightKg(),
-                request.reps(), request.rir()));
+                request.reps(), request.rir(), request.restSeconds(), Boolean.TRUE.equals(request.restEstimated())));
         return view(me, session);
     }
 
@@ -228,9 +228,7 @@ public class SessionService {
         Member me = members.get(memberId);
         WorkoutSession session = owned(memberId, sessionId);
         library.requireKnown(me.getHousehold().getId(), request.exerciseId());
-        ProgramSlot slot = dayOf(session)
-                .flatMap(d -> d.getSlots().stream().filter(s -> s.getId().equals(request.slotId())).findFirst())
-                .orElseThrow(() -> new BadRequestException("That exercise is not part of this session's day"));
+        ProgramSlot slot = slotOf(session, request.slotId());
         if (Boolean.TRUE.equals(request.permanent())) {
             slot.setExerciseId(request.exerciseId());
             slot.getDay().getProgram().touch();
@@ -243,6 +241,22 @@ public class SessionService {
         } else {
             swaps.save(new SessionSwap(sessionId, slot.getId(), request.exerciseId()));
         }
+        return view(me, session);
+    }
+
+    /** Keeps the rest time and weight step chosen during a session in the program, so they are there next time. */
+    @Transactional
+    public SessionView updateSlotSettings(UUID memberId, UUID sessionId, UUID slotId, SlotSettingsRequest request) {
+        Member me = members.get(memberId);
+        WorkoutSession session = owned(memberId, sessionId);
+        ProgramSlot slot = slotOf(session, slotId);
+        if (request.restSeconds() != null) {
+            slot.setRestSeconds(request.restSeconds());
+        }
+        if (request.weightStepKg() != null) {
+            slot.setWeightStepKg(request.weightStepKg());
+        }
+        slot.getDay().getProgram().touch();
         return view(me, session);
     }
 
@@ -346,7 +360,7 @@ public class SessionService {
                     step, last.map(l -> l.sets().stream().map(s -> new LoggedSet(s.weightKg(), s.reps())).toList())
                             .orElse(List.of()));
             exercises.add(new SessionExercise(slot.getId(), done, planned, !doneId.equals(slot.getExerciseId()),
-                    slot.getSets(), slot.getRepMin(), slot.getRepMax(), slot.getRestSeconds(), target,
+                    slot.getSets(), slot.getRepMin(), slot.getRepMax(), slot.getRestSeconds(), step, target,
                     last.orElse(null), slotLast, slotSets));
         }
         // Exercises added on the spot, outside the program.
@@ -361,8 +375,8 @@ public class SessionService {
                 DoubleProgression.Target target = DoubleProgression.next(3, 8, 12, e.equipment().defaultStepKg(),
                         last.map(l -> l.sets().stream().map(s -> new LoggedSet(s.weightKg(), s.reps())).toList())
                                 .orElse(List.of()));
-                exercises.add(new SessionExercise(null, e, null, false, 3, 8, 12, null, target, last.orElse(null),
-                        null, list));
+                exercises.add(new SessionExercise(null, e, null, false, 3, 8, 12, null,
+                        e.equipment().defaultStepKg(), target, last.orElse(null), null, list));
             }
         });
 
@@ -412,6 +426,12 @@ public class SessionService {
         return programs.findDay(session.getProgramDayId());
     }
 
+    private ProgramSlot slotOf(WorkoutSession session, UUID slotId) {
+        return dayOf(session)
+                .flatMap(d -> d.getSlots().stream().filter(s -> s.getId().equals(slotId)).findFirst())
+                .orElseThrow(() -> new BadRequestException("That exercise is not part of this session's day"));
+    }
+
     private WorkoutSession owned(UUID memberId, UUID sessionId) {
         return sessions.findById(sessionId)
                 .filter(s -> s.getMemberId().equals(memberId))
@@ -425,7 +445,8 @@ public class SessionService {
     }
 
     private static SetView setView(SetLog l) {
-        return new SetView(l.getId(), l.getSetNumber(), l.getWeightKg().stripTrailingZeros(), l.getReps(), l.getRir());
+        return new SetView(l.getId(), l.getSetNumber(), l.getWeightKg().stripTrailingZeros(), l.getReps(), l.getRir(),
+                l.getRestSeconds(), l.isRestEstimated());
     }
 
     /** The person's usual slot, or a guess from the clock. */

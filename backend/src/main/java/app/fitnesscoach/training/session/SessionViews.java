@@ -30,7 +30,15 @@ public final class SessionViews {
             @NotBlank String exerciseId,
             @NotNull @DecimalMin("0") @DecimalMax("500") BigDecimal weightKg,
             @Min(0) @Max(100) int reps,
-            @Min(0) @Max(10) Integer rir) {
+            @Min(0) @Max(10) Integer rir,
+            @Min(0) @Max(3600) Integer restSeconds,
+            Boolean restEstimated) {
+    }
+
+    /** What a person changes about an exercise while training, kept in their program. Null leaves it as it is. */
+    public record SlotSettingsRequest(
+            @Min(0) @Max(600) Integer restSeconds,
+            @DecimalMin("0") @DecimalMax("50") BigDecimal weightStepKg) {
     }
 
     public record SetUpdate(
@@ -48,7 +56,8 @@ public final class SessionViews {
     public record SlotRequest(@NotNull TimeSlot timeSlot) {
     }
 
-    public record SetView(UUID id, int setNumber, BigDecimal weightKg, int reps, Integer rir) {
+    public record SetView(UUID id, int setNumber, BigDecimal weightKg, int reps, Integer rir, Integer restSeconds,
+                          boolean restEstimated) {
     }
 
     public record LastTime(LocalDate date, String exerciseName, List<SetView> sets) {
@@ -59,7 +68,8 @@ public final class SessionViews {
      * {@code slotLastTime} is the last time this program slot was trained with a different exercise (after a swap).
      */
     public record SessionExercise(UUID slotId, Exercise exercise, Exercise plannedExercise, boolean swapped,
-                                  int sets, int repMin, int repMax, Integer restSeconds, Target target,
+                                  int sets, int repMin, int repMax, Integer restSeconds,
+                                  BigDecimal weightStepKg, Target target,
                                   LastTime lastTime, LastTime slotLastTime, List<SetView> logged) {
     }
 

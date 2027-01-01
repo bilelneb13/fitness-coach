@@ -40,6 +40,14 @@ public class SetLog {
     /** Reps in reserve, the optional effort rating: 0 means nothing left. */
     private Integer rir;
 
+    /** Seconds rested before this set, or null when unknown. */
+    @Column(name = "rest_seconds")
+    private Integer restSeconds;
+
+    /** True when the rest was worked out from the time between two logged sets, not measured. */
+    @Column(name = "rest_estimated", nullable = false)
+    private boolean restEstimated;
+
     @Column(name = "logged_at", nullable = false)
     private Instant loggedAt = Instant.now();
 
@@ -47,7 +55,7 @@ public class SetLog {
     }
 
     public SetLog(UUID sessionId, UUID slotId, String exerciseId, int setNumber, BigDecimal weightKg, int reps,
-                  Integer rir) {
+                  Integer rir, Integer restSeconds, boolean restEstimated) {
         this.sessionId = sessionId;
         this.slotId = slotId;
         this.exerciseId = exerciseId;
@@ -55,6 +63,8 @@ public class SetLog {
         this.weightKg = weightKg;
         this.reps = reps;
         this.rir = rir;
+        this.restSeconds = restSeconds;
+        this.restEstimated = restEstimated;
     }
 
     public void update(BigDecimal weightKg, int reps, Integer rir) {
@@ -93,6 +103,14 @@ public class SetLog {
 
     public Integer getRir() {
         return rir;
+    }
+
+    public Integer getRestSeconds() {
+        return restSeconds;
+    }
+
+    public boolean isRestEstimated() {
+        return restEstimated;
     }
 
     public Instant getLoggedAt() {

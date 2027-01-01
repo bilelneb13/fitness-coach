@@ -354,8 +354,9 @@ class FoodApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.suggestion").value(nullValue()))
                 .andExpect(jsonPath("$.suggestionMissing", containsString("sex, birth year and height")));
         send(partner, put("/api/profile"), """
-                {"displayName":"Partner","goal":"FAT_LOSS","sex":"FEMALE","birthYear":1996,"heightCm":165,
-                 "timezone":"Europe/Paris","coachTone":"SUPPORTIVE","sharing":{"weight":false,"measurements":false}}""")
+                {"displayName":"Partner","goal":"FAT_LOSS","sex":"FEMALE","birthYear":%d,"heightCm":165,
+                 "timezone":"Europe/Paris","coachTone":"SUPPORTIVE","sharing":{"weight":false,"measurements":false}}"""
+                .formatted(java.time.Year.now().getValue() - 30)) // the targets below are for a 30-year-old
                 .andExpect(status().isOk());
         logBody(partner, java.time.LocalDate.now().toString(), "{\"weightKg\":65}");
         mvc.perform(get("/api/food/profile").session(partner.http()))
