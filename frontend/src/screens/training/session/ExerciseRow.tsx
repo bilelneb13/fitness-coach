@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { Check } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Check, ChevronDown } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
+import { ExercisePhoto } from '../../../components/ExercisePhoto'
 import { Button } from '../../../components/ui/Button'
 import { dayLabel } from '../../../lib/dates'
-import { effortLabel, targetText } from '../../../lib/format'
+import { effortLabel, muscleLabel, targetText } from '../../../lib/format'
 import { clock } from '../../../lib/rest'
-import { loadingLabel, setNotes, setsDone, setText } from '../../../lib/sets'
+import { guideText, loadingLabel, setNotes, setsDone, setText } from '../../../lib/sets'
 import type { Machine, SessionExercise, SetDetails, SetView, SlotSettings } from '../../../lib/training'
 import { ChangeExerciseSheet } from './ChangeExerciseSheet'
 import { MachineSheet } from './MachineSheet'
@@ -13,7 +14,6 @@ import { SetEntry } from './SetEntry'
 
 interface Props {
   ex: SessionExercise
-  number: number
   open: boolean
   onToggle: () => void
   /** Exercises already in this session. */
@@ -32,53 +32,70 @@ const HAS_MACHINES = ['MACHINE', 'CABLE', 'SMITH']
 
 /** One exercise in the workout list. Tapping it opens the sets; only one is open at a time. */
 export function ExerciseRow(props: Props) {
-  const { ex, number, open, onToggle, onError } = props
+  const { ex, open, onToggle, onError } = props
   const [editing, setEditing] = useState<SetView | null>(null)
   const [changing, setChanging] = useState(false)
   const [machines, setMachines] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
   const count = setsDone(ex)
   const done = count >= ex.sets
   const target = targetText(ex.target, ex.timed)
 
+  const box = useRef<HTMLDivElement>(null)
+  const wasOpen = useRef(open)
+  const guide = guideText(ex)
+  const muscle = muscleLabel[ex.exercise.primaryMuscle]
+  const hasGuide = Boolean(ex.target.advice || ex.lastTime || ex.elsewhere || ex.slotLastTime)
+
+  // Bring an exercise that just opened to the top, once the one before it has closed.
+  useEffect(() => {
+    if (open && !wasOpen.current) {
+      const t = setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 260)
+      wasOpen.current = open
+      return () => clearTimeout(t)
+    }
+    wasOpen.current = open
+  }, [open])
+
   return (
-    <div className="overflow-hidden rounded-[20px] bg-surface" data-exercise={ex.exercise.id}>
-      <button type="button" aria-expanded={open} onClick={onToggle}
-        className="flex min-h-17 w-full items-center gap-3 border-0 bg-transparent px-3 py-2.5 text-left">
-        {done
-          ? <span role="img" aria-label="Done" className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-accent-ink"><Check size={20} strokeWidth={3} /></span>
-          : <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-raised font-display text-xl font-semibold">{number}</span>}
-        <span className="min-w-0 flex-1">
-          <span className={`block ${open ? 'font-display text-[26px] leading-tight' : 'text-[17px]'} font-semibold`}>{ex.exercise.name}</span>
-          <span className="block text-sm text-soft">
-            {ex.swapped && ex.plannedExercise ? `Instead of ${ex.plannedExercise.name} today` : `Aim for ${target}`}
+    <div ref={box} className={`scroll-mt-3 overflow-hidden ${open ? 'rounded-[24px] bg-surface' : ''}`} data-exercise={ex.exercise.id}>
+      {open ? (
+        <button type="button" aria-expanded onClick={onToggle} className="relative block h-52 w-full border-0 bg-transparent p-0 text-left text-ink">
+          <ExercisePhoto exercise={ex.exercise} moving className="size-full" />
+          <span aria-hidden className="absolute inset-0 bg-linear-to-b from-transparent from-35% to-surface" />
+          <span className="absolute inset-x-4 bottom-2 block">
+            <span className="block font-display text-[34px] font-semibold leading-none">{ex.exercise.name}</span>
+            <span className="mt-1 block text-[15px]">{ex.swapped && ex.plannedExercise ? `${muscle}, instead of ${ex.plannedExercise.name} today` : muscle}</span>
           </span>
-        </span>
-        <span className="shrink-0 font-display text-xl font-semibold tabular-nums text-soft">{count}/{ex.sets}</span>
-      </button>
+        </button>
+      ) : (
+        <button type="button" aria-expanded={false} onClick={onToggle}
+          className="flex w-full items-center gap-3 border-0 bg-transparent px-1 py-1.5 text-left text-ink">
+          <span className="relative shrink-0">
+            <ExercisePhoto exercise={ex.exercise} className={`h-14 w-18 rounded-[14px] ${done ? 'opacity-40' : ''}`} />
+            {done && <span role="img" aria-label="Done" className="absolute inset-0 m-auto grid size-8 place-items-center rounded-full bg-accent text-accent-ink"><Check size={18} strokeWidth={3} /></span>}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[17px] font-semibold leading-tight">{ex.exercise.name}</span>
+            <span className="block text-sm text-soft">{ex.swapped && ex.plannedExercise ? `Instead of ${ex.plannedExercise.name} today` : `${target}, ${muscle.toLowerCase()}`}</span>
+          </span>
+          <Progress done={count} total={ex.sets} className="w-14" />
+        </button>
+      )}
 
       <AnimatePresence initial={false}>
         {open && (
           <m.div key="body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
-            <div className="flex flex-col gap-3 px-3.5 pb-3">
+            <div className="flex flex-col gap-3 px-4 pb-3 pt-1">
+              <Progress done={count} total={ex.sets} />
               {HAS_MACHINES.includes(ex.exercise.equipment) && (
                 <button type="button" onClick={() => setMachines(true)}
-                  className="flex min-h-12 items-center justify-between gap-3 rounded-[14px] border-0 bg-raised px-3.5 py-2 text-left text-[15px]">
-                  <span>
-                    {ex.machine ? <><strong className="font-semibold">{ex.machine.brand}</strong>, {loadingLabel[ex.machine.loading].toLowerCase()}</> : 'Machine not noted'}
-                    {ex.machine?.seatNote && <span className="block text-sm text-soft">{ex.machine.seatNote}</span>}
-                  </span>
+                  className="-my-1 flex min-h-11 items-center justify-between gap-3 border-0 bg-transparent p-0 text-left text-[15px] text-soft">
+                  <span>{ex.machine ? [ex.machine.brand, loadingLabel[ex.machine.loading].toLowerCase(), ex.machine.seatNote].filter(Boolean).join(', ') : 'Machine not noted'}</span>
                   <span className="shrink-0 font-semibold text-accent-text">{ex.machine ? 'Other machine' : 'Choose'}</span>
                 </button>
               )}
-              <div className="flex flex-col gap-1 text-sm text-soft">
-                {ex.swapped && <span>Aim for {target}</span>}
-                {ex.target.advice && <span>{ex.target.advice}</span>}
-                {ex.lastTime && <span>Last time, {dayLabel(ex.lastTime.date)}: <span className="text-ink">{setsText(ex.lastTime.sets)}</span></span>}
-                {ex.elsewhere && <span>{ex.elsewhere.machineName ? `On the ${ex.elsewhere.machineName}` : 'Before you noted a machine'}, {dayLabel(ex.elsewhere.date)}: {setsText(ex.elsewhere.sets)}. Only a guide, the weights don't compare.</span>}
-                {ex.slotLastTime && !ex.elsewhere && <span>Last time here, {dayLabel(ex.slotLastTime.date)}, you did {ex.slotLastTime.exerciseName}: {setsText(ex.slotLastTime.sets)}</span>}
-              </div>
-
               {ex.logged.length > 0 && (
                 <div className="flex flex-col">
                   {ex.logged.map((s, i) => (
@@ -89,7 +106,22 @@ export function ExerciseRow(props: Props) {
                 </div>
               )}
 
-              <SetEntry ex={ex} editing={editing} onError={onError} onSettings={props.onSettings}
+              {guideOpen && (
+                <div className="flex flex-col gap-1.5 rounded-2xl bg-ground/60 p-3 text-sm text-soft">
+                  <span className="text-ink">Aim for {target}</span>
+                  {ex.target.advice && <span>{ex.target.advice}</span>}
+                  {ex.lastTime && <span>{dayLabel(ex.lastTime.date)}: {setsText(ex.lastTime.sets)}</span>}
+                  {ex.elsewhere && <span>{ex.elsewhere.machineName ? `On the ${ex.elsewhere.machineName}` : 'Before you noted a machine'}, {dayLabel(ex.elsewhere.date)}: {setsText(ex.elsewhere.sets)}. Only a guide, the weights don't compare.</span>}
+                  {ex.slotLastTime && !ex.elsewhere && <span>Last time here, {dayLabel(ex.slotLastTime.date)}, you did {ex.slotLastTime.exerciseName}: {setsText(ex.slotLastTime.sets)}</span>}
+                </div>
+              )}
+              <SetEntry ex={ex} editing={editing} onError={onError}
+                guide={hasGuide && (
+                  <button type="button" aria-expanded={guideOpen} onClick={() => setGuideOpen(!guideOpen)}
+                    className="-my-2 flex min-h-11 items-center gap-1 border-0 bg-transparent p-0 text-right text-[15px] text-soft">
+                    {guide ?? 'How to start'} <ChevronDown size={16} aria-hidden className={`shrink-0 transition-transform ${guideOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                )} onSettings={props.onSettings}
                 onCancelEdit={() => setEditing(null)}
                 onDelete={async () => { if (editing && await props.onDelete(editing.id)) setEditing(null) }}
                 onSubmit={async (v) => {
@@ -111,6 +143,15 @@ export function ExerciseRow(props: Props) {
           onPick={async (id, permanent) => { if (await props.onChange(id, permanent)) setChanging(false) }} />
       )}
     </div>
+  )
+}
+
+/** One bar per planned set. */
+function Progress({ done, total, className = '' }: { done: number; total: number; className?: string }) {
+  return (
+    <span role="img" aria-label={`${done} of ${total} sets done`} className={`flex shrink-0 gap-1 ${className}`}>
+      {Array.from({ length: total }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? 'bg-accent' : 'bg-rule'}`} />)}
+    </span>
   )
 }
 

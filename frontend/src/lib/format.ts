@@ -59,7 +59,7 @@ export function parseNumber(s: string): number | null {
 
 /** Reps in reserve in plain words. */
 export function effortLabel(rir: number): string {
-  return rir === 0 ? 'To failure' : rir >= 3 ? '3+ left' : `${rir} left`
+  return rir === 0 ? 'To failure' : rir >= 3 ? '3+ reps left' : `${rir} rep${rir === 1 ? '' : 's'} left`
 }
 
 /** Adds a step to a typed number, without floating point noise ("66.75" + 0.5 is "67.25"). */

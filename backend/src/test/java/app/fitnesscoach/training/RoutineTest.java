@@ -3,6 +3,8 @@ package app.fitnesscoach.training;
 import static app.fitnesscoach.training.exercise.Muscle.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import app.fitnesscoach.training.exercise.Exercise;
+import app.fitnesscoach.training.exercise.ExerciseCatalog;
 import app.fitnesscoach.training.routine.Area;
 import app.fitnesscoach.training.routine.Drill;
 import app.fitnesscoach.training.routine.DrillCatalog;
@@ -13,6 +15,15 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class RoutineTest {
+
+    @Test
+    void everyExerciseWithAPhotoHasBothFiles() {
+        Path photos = Path.of("../frontend/public/exercises");
+        assertThat(ExerciseCatalog.all()).filteredOn(Exercise::photo).isNotEmpty().allSatisfy(e -> {
+            assertThat(Files.exists(photos.resolve(e.id() + "-0.webp"))).as(e.id()).isTrue();
+            assertThat(Files.exists(photos.resolve(e.id() + "-1.webp"))).as(e.id()).isTrue();
+        });
+    }
 
     @Test
     void theAreaFollowsTheMusclesTrained() {

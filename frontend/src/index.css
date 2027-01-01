@@ -29,6 +29,20 @@
   }
 }
 
+/* The second photo of a movement fades in and out four times, then the first one stays. */
+@keyframes other-frame {
+  0%, 40% { opacity: 0; }
+  50%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@utility other-frame {
+  opacity: 0;
+  animation: other-frame 2.6s ease-in-out 4;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @layer legacy {
   :where(button, a, input, [tabindex]):focus-visible {
     outline: 3px solid #ffb3a3;

@@ -1,5 +1,5 @@
 // A set being entered: what it starts from, how it reads, and what is sent to the server.
-import { kg, nextSetDefaults, nudge, parseNumber } from './format'
+import { effortLabel, kg, nextSetDefaults, nudge, parseNumber } from './format'
 import type { Loading, SessionExercise, SetDetails, SetType, SetView, Sides } from './training'
 
 export const typeLabel: Record<SetType, string> = { NORMAL: 'Normal set', WARM_UP: 'Warm-up', DROP: 'Drop set' }
@@ -148,6 +148,26 @@ export function setNotes(s: SetDetails): string {
     s.sides === 'ONE_SIDE' ? 'one side at a time' : s.sides === 'ALTERNATING' ? 'alternating' : null,
     s.pauseSeconds ? `${s.pauseSeconds} s pause` : null,
   ].filter(Boolean).join(', ')
+}
+
+/** The chosen options that differ from a plain set, for the button that opens them. Empty when there are none. */
+export function optionsText(d: Draft): string {
+  const text = [
+    d.type === 'NORMAL' ? null : typeLabel[d.type],
+    d.rir == null ? null : effortLabel(d.rir),
+    d.sides === 'BOTH' ? null : sidesLabel[d.sides],
+    d.hold != null ? 'Timed hold' : d.pause ? `${d.pause} s pause` : null,
+  ].filter(Boolean).join(', ').toLowerCase()
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** What this set was last time, or the closest thing to it. Null the first time. */
+export function guideText(ex: SessionExercise): string | null {
+  const nth = (sets: SetView[]) => sets[Math.min(setsDone(ex), sets.length - 1)]
+  const short = (s: SetView) => setText(s).replaceAll(' kg', '')
+  if (ex.lastTime?.sets.length) return `Last time ${short(nth(ex.lastTime.sets))}`
+  if (ex.elsewhere?.sets.length) return `${ex.elsewhere.machineName ? `On the ${ex.elsewhere.machineName}` : 'Without a machine'} ${short(nth(ex.elsewhere.sets))}`
+  return null
 }
 
 const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25]

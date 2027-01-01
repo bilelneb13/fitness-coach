@@ -31,8 +31,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2}'],
         // Never cache API calls: data must always be fresh and private.
         navigateFallbackDenylist: [/^\/api\//, /^\/actuator\//],
-        // Drill photos are kept on the phone once seen, for gyms with a bad signal.
-        runtimeCaching: [{ urlPattern: /\/drills\/.+\.webp$/, handler: 'CacheFirst', options: { cacheName: 'drills' } }],
+        // Exercise and drill photos are kept on the phone once seen, for gyms with a bad signal.
+        runtimeCaching: [{ urlPattern: /\/(drills|exercises)\/.+\.webp$/, handler: 'CacheFirst', options: { cacheName: 'photos' } }],
         // Push and notification-click handlers (public/push-sw.js).
         importScripts: ['push-sw.js'],
       },

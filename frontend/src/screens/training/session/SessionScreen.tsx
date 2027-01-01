@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { Button } from '../../../components/ui/Button'
 import { Chip } from '../../../components/ui/Chip'
@@ -81,7 +81,6 @@ export function SessionScreen({ id, onDone }: Props) {
 
   const known = new Set(session.exercises.filter((e) => !e.slotId).map((e) => e.exercise.id))
   const exercises = [...session.exercises, ...extras.filter((e) => !known.has(e.id)).map((e) => pending(e, extraMachines[e.id] ?? null))]
-  const doneCount = exercises.filter(isDone).length
   const missing = exercises.some((e) => !isDone(e))
 
   const logSet = async (ex: SessionExercise, v: SetDetails) => {
@@ -156,29 +155,26 @@ export function SessionScreen({ id, onDone }: Props) {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
         <section className={`flex flex-col gap-2.5 ${resting ? 'pb-44' : ''}`}>
-          <div className="flex items-end justify-between gap-3 px-1">
+          <div className="flex items-start justify-between gap-3 px-1">
             <div>
               <h1 className="m-0 font-display text-[34px] font-semibold leading-none">{session.dayName}</h1>
-              <div className="mt-1 text-sm text-soft">{dayLabel(session.date)}, {doneCount} of {exercises.length} exercises done</div>
+              <button type="button" aria-expanded={choosingSlot} aria-label={`Training time: ${slotLabel[session.timeSlot]}. Change`}
+                onClick={() => setChoosingSlot(!choosingSlot)}
+                className="flex min-h-9 items-center gap-1 border-0 bg-transparent p-0 text-left text-sm text-soft">
+                {dayLabel(session.date)}, {slotLabel[session.timeSlot].toLowerCase()} <ChevronDown size={16} aria-hidden />
+              </button>
             </div>
             <Elapsed from={session.startedAt} to={session.finishedAt} />
           </div>
 
-          <div className="rounded-[14px] bg-raised">
-            <button type="button" aria-expanded={choosingSlot} onClick={() => setChoosingSlot(!choosingSlot)}
-              className="flex min-h-12 w-full items-center justify-between border-0 bg-transparent px-3.5 py-0 text-left text-[15px]">
-              <span className="font-semibold">{slotLabel[session.timeSlot]}</span>
-              <span className="font-semibold text-accent-text">Change</span>
-            </button>
-            {choosingSlot && (
-              <div className="flex flex-wrap gap-2 rounded-b-[14px] bg-surface p-3">
-                {(Object.keys(slotLabel) as TimeSlot[]).map((k) => (
-                  <Chip key={k} on={session.timeSlot === k}
-                    onClick={() => { run(() => training.setTimeSlot(session.id, k)); setChoosingSlot(false) }}>{slotLabel[k]}</Chip>
-                ))}
-              </div>
-            )}
-          </div>
+          {choosingSlot && (
+            <div className="flex flex-wrap gap-2">
+              {(Object.keys(slotLabel) as TimeSlot[]).map((k) => (
+                <Chip key={k} on={session.timeSlot === k}
+                  onClick={() => { run(() => training.setTimeSlot(session.id, k)); setChoosingSlot(false) }}>{slotLabel[k]}</Chip>
+              ))}
+            </div>
+          )}
 
           {session.together && (
             <p className="m-0 px-1 text-sm text-soft">
@@ -196,8 +192,8 @@ export function SessionScreen({ id, onDone }: Props) {
 
           {session.leadWith === 'CARDIO' && cardioRow}
           <RoutineRow session={session} phase="BEFORE" lead={session.leadWith === 'MOBILITY'} run={run} />
-          {exercises.map((ex, i) => (
-            <ExerciseRow key={keyOf(ex)} ex={ex} number={i + 1} open={openKey === keyOf(ex)}
+          {exercises.map((ex) => (
+            <ExerciseRow key={keyOf(ex)} ex={ex} open={openKey === keyOf(ex)}
               onToggle={() => setOpenKey(openKey === keyOf(ex) ? null : keyOf(ex))}
               inSession={session.exercises.map((e) => e.exercise.id)}
               onLog={(v) => logSet(ex, v)}
