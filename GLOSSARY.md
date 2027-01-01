@@ -24,7 +24,11 @@ The words the app, the code and our discussions use. Definitions only.
 
 **Drill**: one item in a Warm-up or Stretching block, with a duration or reps and a tick. Drills have no load and no bests.
 
-**Rest**: the time between two Sets, set per Planned Exercise. Drops have none.
+**Rest**: the time between two Sets. Each Planned Exercise has a target Rest, and each Set records the Rest actually taken before it. Drops have none.
+
+**Add-on Weight**: a small weight a Machine lets you add on top of its stack, such as 1.75 kg or 3.5 kg. It belongs to the Machine and counts in the load of the Set.
+
+**Weight Step**: how much one tap on − or + changes the load. Kept per Machine, and never limits what can be typed.
 
 **Training Conditions**: the time of day of a Session and how long ago the person last ate, such as "Morning, fasted". Used to compare Sessions done in similar conditions.
 
