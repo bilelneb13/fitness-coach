@@ -402,16 +402,21 @@ public class SessionService {
     public List<HistoryEntry> history(UUID memberId, String exerciseId) {
         Member me = members.get(memberId);
         library.get(me.getHousehold().getId(), exerciseId);
-        return sets.sessionsWithExercise(memberId, exerciseId, PageRequest.of(0, MAX_HISTORY)).stream()
-                .map(s -> {
-                    List<SetLog> logs = sets.findBySessionIdAndExerciseIdOrderBySetNumber(s.getId(), exerciseId);
-                    BigDecimal best = logs.stream().filter(l -> l.isWorking() && l.getHoldSeconds() == null)
-                            .map(l -> estimatedOneRepMax(l.getWeightKg(), l.getReps()))
-                            .max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
-                    return new HistoryEntry(s.getDate(), s.getDayName(), logs.stream().map(SessionService::setView).toList(),
-                            best);
-                })
-                .toList();
+        List<HistoryEntry> history = new ArrayList<>();
+        for (WorkoutSession s : sets.sessionsWithExercise(memberId, exerciseId, PageRequest.of(0, MAX_HISTORY))) {
+            Map<UUID, List<SetLog>> byMachine = new LinkedHashMap<>();
+            sets.findBySessionIdAndExerciseIdOrderBySetNumber(s.getId(), exerciseId)
+                    .forEach(l -> byMachine.computeIfAbsent(l.getMachineId(), k -> new ArrayList<>()).add(l));
+            byMachine.forEach((machineId, logs) -> {
+                BigDecimal best = logs.stream().filter(l -> l.isWorking() && l.getHoldSeconds() == null)
+                        .map(l -> estimatedOneRepMax(l.getWeightKg(), l.getReps()))
+                        .max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+                String name = machineId == null ? null : machines.get(me.getHousehold().getId(), machineId).getBrand();
+                history.add(new HistoryEntry(s.getDate(), s.getDayName(), machineId, name,
+                        logs.stream().map(SessionService::setView).toList(), best));
+            });
+        }
+        return history;
     }
 
     /** Epley estimate, the usual formula for sets of up to about 10 reps. */

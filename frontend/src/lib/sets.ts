@@ -141,6 +141,17 @@ export function setText(s: SetDetails): string {
   return [`${kg(s.weightKg)} kg × ${reps}`, ...s.drops.map((d) => `${kg(d.weightKg)} kg × ${d.reps}`)].join(' → ')
 }
 
+/** The working sets of a session in one line, with a repeated weight written once: "65 kg × 8, 8, 7". */
+export function setsLine(sets: SetDetails[]): string {
+  const working = sets.filter((s) => s.type !== 'WARM_UP')
+  return working.map((s, i) => {
+    const before = working[i - 1]
+    const plain = (x: SetDetails) => x.holdSeconds == null && !x.drops.length && x.weightKg !== 0
+    const same = before && plain(s) && plain(before) && before.weightKg === s.weightKg
+    return same ? setText(s).split(' × ')[1] : setText(s)
+  }).join(', ')
+}
+
 /** The details worth a second line: what differs from a plain set. */
 export function setNotes(s: SetDetails): string {
   return [

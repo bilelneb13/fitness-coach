@@ -347,9 +347,17 @@ export interface TrainingSettings {
   dailyStepTarget: number
 }
 
+export interface ExerciseGuide {
+  steps: string[]
+  mistakes: string[]
+}
+
 export interface HistoryEntry {
   date: string
   dayName: string
+  /** Null when the machine was not noted. */
+  machineId: string | null
+  machineName: string | null
   sets: SetView[]
   estimatedOneRepMaxKg: number
 }
@@ -382,6 +390,7 @@ export const training = {
   createExercise: (e: { name: string; primaryMuscle: string; pattern: string; equipment: string }) =>
     request<Exercise>('POST', '/api/exercises', e),
   alternatives: (id: string) => request<Exercise[]>('GET', `/api/exercises/${id}/alternatives`),
+  guide: (id: string) => request<ExerciseGuide>('GET', `/api/exercises/${id}/guide`),
   history: (id: string) => request<HistoryEntry[]>('GET', `/api/exercises/${id}/history`),
 
   templates: () => request<Template[]>('GET', '/api/program-templates'),

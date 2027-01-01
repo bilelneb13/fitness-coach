@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { BookOpen, Check, ChevronDown } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { ExercisePhoto } from '../../../components/ExercisePhoto'
 import { Button } from '../../../components/ui/Button'
@@ -8,6 +8,7 @@ import { effortLabel, muscleLabel, targetText } from '../../../lib/format'
 import { clock } from '../../../lib/rest'
 import { guideText, loadingLabel, setNotes, setsDone, setText } from '../../../lib/sets'
 import type { Machine, SessionExercise, SetDetails, SetView, SlotSettings } from '../../../lib/training'
+import { ExerciseDetails } from '../ExerciseDetails'
 import { ChangeExerciseSheet } from './ChangeExerciseSheet'
 import { CompareSheet, VerdictRow } from './CompareSheet'
 import { MachineSheet } from './MachineSheet'
@@ -38,6 +39,7 @@ export function ExerciseRow(props: Props) {
   const [editing, setEditing] = useState<SetView | null>(null)
   const [changing, setChanging] = useState(false)
   const [machines, setMachines] = useState(false)
+  const [details, setDetails] = useState(false)
   const [comparing, setComparing] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
   const count = setsDone(ex)
@@ -65,6 +67,7 @@ export function ExerciseRow(props: Props) {
   return (
     <div ref={box} className={`scroll-mt-3 overflow-hidden ${open ? 'rounded-[24px] bg-surface' : ''}`} data-exercise={ex.exercise.id}>
       {open ? (
+        <div className="relative">
         <button type="button" aria-expanded onClick={onToggle} className="relative block h-52 w-full border-0 bg-transparent p-0 text-left text-ink">
           <ExercisePhoto exercise={ex.exercise} moving className="size-full" />
           <span aria-hidden className="absolute inset-0 bg-linear-to-b from-transparent from-35% to-surface" />
@@ -73,6 +76,11 @@ export function ExerciseRow(props: Props) {
             <span className="mt-1 block text-[15px]">{ex.swapped && ex.plannedExercise ? `${muscle}, instead of ${ex.plannedExercise.name} today` : muscle}</span>
           </span>
         </button>
+        <button type="button" onClick={() => setDetails(true)}
+          className="absolute right-3 top-3 flex min-h-11 items-center gap-1.5 rounded-full border-0 bg-ground/80 px-4 text-[15px] font-semibold text-ink">
+          <BookOpen size={17} aria-hidden /> How to do it
+        </button>
+        </div>
       ) : (
         <button type="button" aria-expanded={false} onClick={onToggle}
           className="flex w-full items-center gap-3 border-0 bg-transparent px-1 py-1.5 text-left text-ink">
@@ -142,6 +150,7 @@ export function ExerciseRow(props: Props) {
         )}
       </AnimatePresence>
 
+      {details && <ExerciseDetails exercise={ex.exercise} machine={ex.machine} onClose={() => setDetails(false)} />}
       {machines && (
         <MachineSheet exercise={ex.exercise} current={ex.machine} onClose={() => setMachines(false)} onChoose={props.onMachine} />
       )}

@@ -141,6 +141,8 @@ public final class SessionViews {
                                  boolean together) {
     }
 
-    public record HistoryEntry(LocalDate date, String dayName, List<SetView> sets, BigDecimal estimatedOneRepMaxKg) {
+    /** One session's sets on one machine. The machine is null when it wasn't noted. */
+    public record HistoryEntry(LocalDate date, String dayName, UUID machineId, String machineName, List<SetView> sets,
+                               BigDecimal estimatedOneRepMaxKg) {
     }
 }

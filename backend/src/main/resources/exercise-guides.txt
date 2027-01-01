@@ -1,0 +1,1180 @@
+# How to do each exercise. Exercises that move the same way share their steps and common mistakes.
+#
+# == group            starts a group
+# > step              a step shared by the group, after the exercise's own first step
+# ! mistake           a common mistake shared by the group
+# id: first step      how to set up this exercise, and optionally "| mistake" that only applies to it
+
+== flat and decline press
+> Pull your shoulder blades back and down, and keep your feet flat on the floor.
+> Lower under control to your mid chest, with your elbows at about 45 to 70 degrees from your body.
+> Press up until your arms are straight, without letting your shoulders roll forward.
+! Flaring your elbows straight out to the sides.
+! Bouncing the weight off your chest.
+! Losing the tight upper back as you press.
+barbell-bench-press: Lie with your eyes under the bar, grip it a bit wider than your shoulders and lift it over your chest.
+dumbbell-bench-press: Lie on a flat bench with a dumbbell in each hand, over your chest, palms facing your feet.
+neutral-grip-dumbbell-press: Lie on a flat bench with a dumbbell in each hand, palms facing each other.
+one-arm-dumbbell-press: Lie on a flat bench with one dumbbell over your chest and brace your stomach so you don't tip over. | Letting your body roll towards the dumbbell.
+wide-grip-bench-press: Lie with your eyes under the bar and take a grip one hand wider than usual on each side. | Going so wide that your shoulders hurt. Move your hands in if they do.
+smith-bench-press: Set the bench so the bar comes down on your mid chest, grip a bit wider than your shoulders and turn the bar to unlock it.
+decline-barbell-press: Hook your legs under the pads of a decline bench and lift the bar over your lower chest. | Lowering the bar to your neck instead of your lower chest.
+decline-dumbbell-press: Hook your legs under the pads of a decline bench and hold the dumbbells over your lower chest.
+smith-decline-press: Set a decline bench so the bar comes down on your lower chest, then turn the bar to unlock it.
+barbell-floor-press: Lie on the floor with your knees bent and the bar over your chest. Your elbows touching the floor is the bottom of the rep. | Dropping your elbows onto the floor.
+dumbbell-floor-press: Lie on the floor with your knees bent and a dumbbell in each hand. Your elbows touching the floor is the bottom of the rep. | Dropping your elbows onto the floor.
+
+== incline press
+> Pull your shoulder blades back and down, and keep your lower back close to the bench.
+> Lower under control to your upper chest, with your elbows slightly tucked.
+> Press straight up until your arms are straight.
+! Setting the bench too steep, which makes it a shoulder press.
+! Arching so much that it becomes a flat press.
+! Cutting the bottom half of the rep.
+incline-barbell-press: Set the bench to about 30 degrees, grip the bar a bit wider than your shoulders and lift it over your upper chest.
+incline-dumbbell-press: Set the bench to about 30 degrees and hold a dumbbell in each hand over your upper chest.
+incline-neutral-grip-dumbbell-press: Set the bench to about 30 degrees and hold the dumbbells with your palms facing each other.
+smith-incline-press: Set the bench to about 30 degrees so the bar comes down on your upper chest, then turn the bar to unlock it.
+
+== machine and cable press
+> Keep your chest up and your shoulder blades back against the pad or pulled together.
+> Press forward until your arms are almost straight.
+> Come back slowly until you feel a stretch in your chest.
+! Letting your shoulders roll forward at the end.
+! Stopping well before the stretch.
+! Letting the weight drop back onto the stack.
+machine-chest-press: Set the seat so the handles are level with your mid chest.
+machine-incline-press: Set the seat so the handles start level with your upper chest.
+machine-decline-press: Set the seat so the handles start level with your lower chest.
+plate-loaded-chest-press: Load both sides the same and set the seat so the handles are level with your mid chest.
+cable-chest-press: Set both pulleys at chest height, hold the handles and stand one step forward with one foot in front. | Leaning into the weight with your whole body.
+incline-cable-press: Put an incline bench between two low pulleys and hold a handle in each hand at your upper chest.
+band-chest-press: Fix the band behind you at chest height, hold both ends and step forward until it is tight.
+
+== push-up
+> Make a straight line from your head to your heels and squeeze your glutes and stomach.
+> Lower until your chest is just above the floor or your hands.
+> Push back up until your arms are straight.
+! Letting your hips sag or stick up.
+! Flaring your elbows straight out to the sides.
+! Doing half reps when you get tired. Raise your hands instead.
+push-up: Put your hands on the floor a bit wider than your shoulders.
+incline-push-up: Put your hands on a bench or a bar, a bit wider than your shoulders. The higher it is, the easier.
+feet-elevated-push-up: Put your feet on a bench and your hands on the floor, a bit wider than your shoulders.
+wide-push-up: Put your hands on the floor clearly wider than your shoulders.
+close-grip-push-up: Put your hands on the floor under your shoulders or slightly closer, and keep your elbows near your body.
+ring-push-up: Set the rings just above the floor, hold them next to your chest and keep them from drifting apart. | Letting the rings swing out to the sides.
+
+== dip
+> Keep your shoulders down, away from your ears.
+> Lower until your upper arms are about level with the floor, or as far as your shoulders feel good.
+> Push back up until your arms are straight.
+! Dropping fast into the bottom.
+! Shrugging your shoulders up to your ears.
+! Going deeper than your shoulders allow.
+dip: Hold yourself up on the bars with straight arms, then lean your chest forward to use it more.
+triceps-dip: Hold yourself up on the bars with straight arms and stay upright, elbows close to your body.
+bench-dip: Put your hands on the edge of a bench behind you and your feet on the floor in front. | Letting your hips drift away from the bench.
+machine-dip: Sit down, hold the handles next to your hips and keep your back against the pad.
+
+== close-grip press
+> Keep your elbows close to your body.
+> Lower under control to your lower chest.
+> Press up until your arms are straight and squeeze your triceps.
+! Gripping so narrow that your wrists bend.
+! Letting your elbows flare out.
+! Bouncing the weight off your chest.
+close-grip-bench-press: Lie on a flat bench and grip the bar about as wide as your shoulders.
+smith-close-grip-press: Set the bench so the bar comes down on your lower chest and grip it about as wide as your shoulders.
+close-grip-dumbbell-press: Lie on a flat bench and press two dumbbells lightly together over your chest, palms facing each other.
+
+== chest fly
+> Keep a small, fixed bend in your elbows from start to finish.
+> Open your arms slowly until you feel a stretch in your chest.
+> Bring your hands together as if you were hugging a tree, and squeeze.
+! Bending your elbows more as it gets hard, which makes it a press.
+! Using too much weight and losing the stretch.
+! Letting the weight pull your arms back fast.
+cable-fly: Set both pulleys at about shoulder height, hold the handles and take one step forward.
+low-cable-fly: Set both pulleys at the bottom, take one step forward and bring your hands up to upper chest height.
+high-cable-fly: Set both pulleys above your head, lean forward a little and bring your hands down in front of your hips.
+lying-cable-fly: Put a flat bench between two low pulleys and hold a handle in each hand over your chest.
+incline-cable-fly: Put an incline bench between two low pulleys and hold a handle in each hand over your upper chest.
+one-arm-cable-fly: Set one pulley at shoulder height, stand sideways to it and hold something with your free hand. | Turning your body instead of moving your arm.
+band-fly: Fix the band behind you at chest height, hold both ends and step forward until it is tight.
+pec-deck: Set the seat so the handles are level with your mid chest and keep your back on the pad.
+dumbbell-fly: Lie on a flat bench with the dumbbells over your chest, palms facing each other.
+incline-dumbbell-fly: Set the bench to about 30 degrees and hold the dumbbells over your upper chest, palms facing each other.
+decline-dumbbell-fly: Hook your legs under the pads of a decline bench and hold the dumbbells over your chest, palms facing each other.
+
+== plate squeeze press
+> Squeeze your palms together hard and keep squeezing the whole time.
+> Push your hands straight forward until your arms are almost straight.
+> Bring them back to your chest slowly.
+! Relaxing the squeeze, which is what makes it work.
+! Shrugging your shoulders.
+svend-press: Stand and press a light plate between your palms in front of your chest.
+
+== pullover
+> Keep a small bend in your elbows that doesn't change.
+> Lower the weight behind your head until you feel a stretch.
+> Pull it back over your chest with your upper arms.
+! Bending and straightening your elbows, which makes it a triceps exercise.
+! Arching your lower back to go further.
+! Going too heavy before you know the movement.
+dumbbell-pullover: Lie on a bench and hold one dumbbell with both hands over your chest.
+barbell-pullover: Lie on a bench and hold a light bar over your chest, hands about shoulder width.
+
+== overhead press
+> Squeeze your glutes and stomach so your lower back doesn't arch.
+> Press overhead until your arms are straight and the weight is above your shoulders.
+> Lower under control to about chin height or your shoulders.
+! Leaning back so it becomes an incline press.
+! Pressing forward instead of straight up.
+! Stopping halfway down.
+overhead-press: Stand with the bar on your upper chest, hands just outside your shoulders. | Hitting your chin. Move your head back a little, then forward once the bar has passed.
+seated-barbell-press: Sit with your back against the pad and the bar at your upper chest, hands just outside your shoulders.
+dumbbell-shoulder-press: Sit with your back against the pad and hold the dumbbells next to your ears.
+standing-dumbbell-press: Stand with your feet under your hips and hold the dumbbells at your shoulders.
+one-arm-shoulder-press: Stand with one dumbbell at your shoulder and your free hand out or on your hip. | Leaning sideways away from the dumbbell.
+machine-shoulder-press: Set the seat so the handles start about level with your shoulders, back against the pad.
+plate-loaded-shoulder-press: Load both sides the same and set the seat so the handles start about level with your shoulders.
+smith-shoulder-press: Set an upright bench so the bar comes down just in front of your face, then turn the bar to unlock it.
+cable-shoulder-press: Set both pulleys low, stand between them and bring the handles to your shoulders.
+kettlebell-press: Stand with the kettlebell at your shoulder, resting on your forearm, wrist straight. | Letting your wrist bend back.
+band-shoulder-press: Stand on the band and hold the ends at your shoulders.
+
+== arnold press
+> Press up while turning your palms forward.
+> Finish with your arms straight and your palms facing forward.
+> Turn back the same way on the way down.
+! Turning only at the top instead of all the way up.
+! Leaning back to push more weight.
+! Rushing the way down.
+arnold-press: Sit with the dumbbells in front of your shoulders, palms facing you.
+
+== push press
+> Dip a few centimetres by bending your knees, keeping your chest upright.
+> Push hard through your legs and use that speed to press the bar overhead.
+> Lower it to your shoulders and bend your knees to catch it.
+! Dipping too deep or leaning forward in the dip.
+! Pressing with your arms before your legs have finished.
+! Catching the bar with stiff knees.
+push-press: Stand with the bar on your upper chest and your feet under your hips.
+
+== landmine press
+> Lean slightly forward and brace your stomach.
+> Press the bar up and forward until your arm is straight.
+> Lower it slowly back to your shoulder.
+! Twisting your body to push it up.
+! Letting your shoulder move up to your ear.
+landmine-press: Put one end of the bar in the landmine and hold the other end at your shoulder.
+
+== vertical push-up
+> Bend your elbows and lower your head towards the floor.
+> Keep your elbows pointing back a little, not straight out.
+> Push the floor away until your arms are straight.
+! Dropping your head onto the floor.
+! Arching your lower back.
+! Starting here before you can do 15 good push-ups.
+pike-push-up: Start in a push-up position and walk your feet in until your hips are high and your body makes an upside-down V.
+handstand-push-up: Kick up into a handstand against a wall, hands a bit wider than your shoulders.
+
+== front raise
+> Keep your arms almost straight and your body still.
+> Raise in front of you to about shoulder height.
+> Lower slowly, without letting the weight fall.
+! Swinging your body to start the rep.
+! Going heavy. Most presses already train your front shoulders.
+! Shrugging at the top.
+dumbbell-front-raise: Stand with a dumbbell in each hand in front of your thighs.
+cable-front-raise: Set the pulley at the bottom, stand with your back to it and hold the handle.
+plate-front-raise: Stand and hold a plate by its sides in front of your thighs.
+barbell-front-raise: Stand and hold a light bar in front of your thighs, palms facing you.
+
+== lateral raise
+> Keep a small bend in your elbows and your shoulders down.
+> Raise out to the side to about shoulder height, leading with your elbows.
+> Lower slowly all the way.
+! Swinging your body to get the weight up.
+! Shrugging, so your neck does the work.
+! Dropping the weight on the way down.
+dumbbell-lateral-raise: Stand with a dumbbell in each hand at your sides and lean forward very slightly.
+seated-lateral-raise: Sit on the end of a bench with a dumbbell in each hand at your sides.
+one-arm-lateral-raise: Hold something stable with one hand and a dumbbell in the other.
+incline-lateral-raise: Lie sideways on an incline bench with the dumbbell in your top hand.
+cable-lateral-raise: Set the pulley at the bottom, stand sideways to it and hold the handle with the far hand.
+seated-cable-lateral-raise: Sit between two low pulleys and hold the opposite handle in each hand.
+machine-lateral-raise: Set the seat so your shoulders line up with the turning point of the machine, pads on your arms.
+band-lateral-raise: Stand on the band and hold an end in each hand.
+
+== upright row
+> Lead with your elbows and keep the weight close to your body.
+> Pull up until your elbows are about at shoulder height.
+> Lower slowly until your arms are straight.
+! Pulling higher than your shoulders, which can pinch them.
+! Using a very narrow grip.
+! Swinging your hips to start the rep.
+barbell-upright-row: Stand and hold the bar in front of your thighs, hands at shoulder width or wider.
+dumbbell-upright-row: Stand and hold a dumbbell in each hand in front of your thighs.
+cable-upright-row: Set the pulley at the bottom and hold a bar with your hands at about shoulder width.
+smith-upright-row: Stand close to the bar, hands at shoulder width or wider, and turn it to unlock it.
+
+== rear delt fly
+> Keep a small bend in your elbows and your neck long.
+> Move your arms out and back until they are in line with your shoulders.
+> Come back slowly without letting the weight pull you.
+! Squeezing your shoulder blades hard, so your back does the work.
+! Using a weight you have to swing.
+! Bending your elbows more, which makes it a row.
+reverse-pec-deck: Sit facing the pad with the handles at shoulder height.
+dumbbell-rear-delt-fly: Bend forward at your hips with a flat back and let the dumbbells hang.
+seated-rear-delt-raise: Sit on the end of a bench, lean your chest to your thighs and let the dumbbells hang.
+incline-rear-delt-raise: Lie with your chest on an incline bench and let the dumbbells hang.
+cable-rear-delt-fly: Set two pulleys at shoulder height and hold the left cable in your right hand and the right one in your left.
+low-cable-rear-delt-raise: Set two pulleys at the bottom, bend forward at your hips and hold the opposite cable in each hand.
+band-pull-apart: Hold a band in front of you at shoulder height, arms almost straight and hands at shoulder width.
+
+== face pull
+> Pull towards your face, with your elbows high and out to the sides.
+> Finish with your hands next to your ears and your upper back tight.
+> Let your arms go forward slowly until they are straight.
+! Using too much weight and leaning back.
+! Pulling to your chest with your elbows down.
+! Rushing. Light and controlled works best here.
+face-pull: Set a rope at about face height, hold the ends and take a step back.
+band-face-pull: Fix a band at about face height, hold it with both hands and step back until it is tight.
+rope-rear-delt-row: Set a rope above your head, hold the ends and take a step back.
+
+== external rotation
+> Keep your elbow bent at 90 degrees and close to your side.
+> Turn your forearm outwards as far as it goes comfortably.
+> Come back slowly.
+! Moving your elbow away from your body.
+! Going heavy. This trains small shoulder muscles.
+! Turning your whole body.
+cable-external-rotation: Set the pulley at elbow height, stand sideways to it and hold the handle with the far hand.
+band-external-rotation: Fix a band at elbow height, stand sideways to it and hold it with the far hand.
+
+== pull-up
+> Pull your shoulders down first, then drive your elbows towards your hips.
+> Go up until your chin is over the bar.
+> Lower slowly until your arms are straight.
+! Swinging or kicking your legs.
+! Stopping before your arms are straight.
+! Reaching with your chin instead of pulling your chest up.
+pull-up: Hang from the bar with your palms facing away, a bit wider than your shoulders.
+wide-grip-pull-up: Hang from the bar with your palms facing away, clearly wider than your shoulders.
+chin-up: Hang from the bar with your palms facing you, at about shoulder width.
+neutral-grip-pull-up: Hang from the parallel handles with your palms facing each other.
+assisted-pull-up: Choose how much help you want, hold the bar and put your knees or feet on the pad. More weight means more help.
+band-assisted-pull-up: Loop a band over the bar and put a foot or knee in it, then hang. A thicker band helps more.
+
+== pulldown
+> Lift your chest and pull your shoulders down first.
+> Drive your elbows down until your hands are level with your upper chest.
+> Let it rise slowly until your arms are straight again.
+! Leaning far back, which turns it into a row.
+! Pulling behind your neck.
+! Cutting the stretch at the top.
+lat-pulldown: Lock your thighs under the pad and grip the bar a bit wider than your shoulders.
+wide-grip-pulldown: Lock your thighs under the pad and grip the bar near its ends.
+close-grip-pulldown: Lock your thighs under the pad and hold the bar or handle with your hands close together.
+v-bar-pulldown: Lock your thighs under the pad and hold the V handle, palms facing each other.
+underhand-pulldown: Lock your thighs under the pad and grip the bar at shoulder width with your palms facing you.
+machine-pulldown: Set the seat and the thigh pad so you can just reach the handles with straight arms.
+one-arm-pulldown: Lock your thighs under the pad and hold a single handle with one hand. | Leaning sideways to finish the rep.
+kneeling-one-arm-pulldown: Set the pulley at the top, kneel in front of it and hold a single handle with one hand. | Leaning sideways to finish the rep.
+band-pulldown: Fix a band above you, kneel or sit under it and hold an end in each hand.
+
+== straight-arm pulldown
+> Lean forward a little from your hips, with a flat back.
+> Keep your arms almost straight and sweep them down to your thighs.
+> Let your arms rise slowly until you feel a stretch under your armpits.
+! Bending your elbows, so your triceps take over.
+! Standing upright and pressing down with your body.
+! Using too much weight to feel your back.
+straight-arm-pulldown: Set the pulley at the top and hold a bar with your hands at shoulder width.
+rope-straight-arm-pulldown: Set the pulley at the top and hold the ends of a rope.
+
+== pullover machine
+> Push with your elbows or upper arms, not with your hands.
+> Bring the bar down to your stomach.
+> Let it go back slowly until you feel a stretch along your sides.
+! Pulling with your hands.
+! Arching your back off the pad.
+! Letting the weight throw your arms back.
+machine-pullover: Set the seat so your shoulders line up with the turning point of the machine, and put on the belt if there is one.
+
+== bent-over row
+> Keep your back flat and your stomach tight the whole set.
+> Pull your elbows back and the weight to your stomach.
+> Lower it slowly until your arms are straight.
+! Standing up a bit more with each rep.
+! Rounding your lower back.
+! Jerking the weight up with your hips.
+barbell-row: Hinge at your hips until your chest faces the floor at an angle, and hold the bar just outside your knees.
+underhand-barbell-row: Hinge at your hips and hold the bar at shoulder width with your palms facing forward.
+pendlay-row: Bend until your back is almost level with the floor, and start every rep with the bar on the floor.
+smith-row: Hinge at your hips over the bar, grip it just outside your knees and turn it to unlock it.
+t-bar-row: Stand over the bar or on the platform, hinge at your hips and hold the handles.
+landmine-row: Stand over the bar with one end in the landmine, and hold a handle under the other end.
+two-dumbbell-row: Hinge at your hips with a dumbbell in each hand, hanging under your shoulders.
+
+== supported row
+> Keep your chest on the pad and your neck long.
+> Pull your elbows back and squeeze your shoulder blades together.
+> Let your arms go straight slowly and feel the stretch.
+! Lifting your chest off the pad.
+! Shrugging your shoulders up to your ears.
+! Cutting the stretch at the bottom.
+chest-supported-row: Set the pad so your arms can go fully straight, and put your chest against it.
+incline-dumbbell-row: Lie with your chest on an incline bench and let the dumbbells hang.
+seal-row: Lie face down on a high bench and hold the bar under it.
+plate-loaded-row: Load both sides the same and set the seat so the handles are level with your lower chest.
+machine-high-row: Set the seat so you reach up for the handles with straight arms, then pull down and back.
+machine-low-row: Set the seat so the handles are about level with your stomach.
+
+== one-arm row
+> Keep your back flat and your shoulders level.
+> Pull your elbow back towards your hip.
+> Lower slowly until your arm is straight and you feel a stretch.
+! Twisting your body to lift more.
+! Pulling the weight to your chest with your elbow out.
+! Jerking the weight off the bottom.
+dumbbell-row: Put one hand and knee on a bench and hold the dumbbell in your other hand.
+kettlebell-row: Lean forward with a flat back, one hand on a bench or your front thigh, and hold the kettlebell in the other hand.
+meadows-row: Stand sideways to the end of a landmine bar, lean your arm on your front knee and hold the end of the bar.
+one-arm-cable-row: Hold a single handle with one hand and sit or stand tall, facing the cable.
+
+== plank row
+> Spread your feet wide and squeeze your glutes.
+> Pull one dumbbell to your hip without turning your hips.
+> Put it down quietly, then do the other side.
+! Rocking your hips from side to side.
+! Letting your hips sag.
+! Using dumbbells that roll.
+renegade-row: Start in a push-up position with each hand on a dumbbell.
+
+== cable row
+> Sit or stand tall with your chest up.
+> Pull your elbows back and squeeze your shoulder blades together.
+> Let your arms go forward slowly until they are straight.
+! Rocking back and forth to move the weight.
+! Rounding your back as your arms go forward.
+! Shrugging your shoulders.
+seated-cable-row: Sit with your feet on the plates and your knees slightly bent, and hold the handle.
+wide-grip-cable-row: Sit with your feet on the plates and hold a long bar, hands wider than your shoulders.
+high-cable-row: Set the pulley above your head, sit or kneel in front of it and reach up with straight arms.
+band-row: Sit or stand facing a band fixed at stomach height, and hold an end in each hand.
+
+== bodyweight row
+> Make a straight line from your head to your heels.
+> Pull your chest to your hands.
+> Lower slowly until your arms are straight.
+! Letting your hips sag.
+! Reaching with your chin instead of your chest.
+! Stopping before your arms are straight.
+inverted-row: Set a bar at hip height, hang under it and keep your heels on the floor. The lower the bar, the harder.
+ring-row: Hold the rings, lean back and keep your heels on the floor. The more you lean, the harder.
+
+== shrug
+> Keep your arms straight and your neck long.
+> Lift your shoulders straight up towards your ears.
+> Hold for a second, then lower slowly as far as they go.
+! Rolling your shoulders in circles.
+! Bending your elbows to help.
+! Tiny, bouncing reps with too much weight.
+barbell-shrug: Stand and hold the bar in front of your thighs, hands just outside your hips.
+dumbbell-shrug: Stand with a dumbbell in each hand at your sides.
+cable-shrug: Set the pulley at the bottom and hold the bar in front of your thighs.
+machine-shrug: Stand or sit in the machine and hold the handles with straight arms.
+smith-shrug: Stand close to the bar, hands just outside your hips, and turn it to unlock it.
+
+== scapular pull-up
+> Keep your arms straight the whole time.
+> Pull your shoulders down and back, so your body rises a few centimetres.
+> Hold for a second, then let your shoulders rise again.
+! Bending your elbows, which makes it a pull-up.
+! Swinging.
+scapular-pull-up: Hang from the bar with straight arms, hands at about shoulder width.
+
+== back extension
+> Keep your back flat and your neck in line with it.
+> Bend forward at your hips until you feel a stretch in the back of your thighs.
+> Come up until your body is straight, and no further.
+! Arching back at the top.
+! Swinging up fast.
+! Setting the pad so high that your hips can't bend.
+back-extension: Set the pad just below your hips, hook your feet and cross your arms. Squeeze your glutes to come up.
+roman-chair-back-extension: Set the pad just below your hips, hook your feet and cross your arms.
+
+== machine back extension
+> Brace your stomach before you start.
+> Push back against the pad until your body is almost straight.
+> Come forward slowly.
+! Pushing with your neck or your legs.
+! Letting the weight throw you forward.
+! Going heavier than you can control.
+machine-back-extension: Sit with the pad across your upper back and your feet flat on the plate.
+
+== good morning
+> Keep a small bend in your knees and your back flat.
+> Push your hips back and lean forward until you feel a stretch in the back of your thighs.
+> Push your hips forward to stand up.
+! Rounding your back.
+! Bending your knees, which makes it a squat.
+! Going heavy too early. Start with an empty bar.
+good-morning: Stand with the bar on your upper back, as for a squat.
+band-good-morning: Stand on a band and loop the other end over your upper back.
+
+== seated good morning
+> Brace your stomach and keep your back flat.
+> Lean forward from your hips as far as your back stays flat.
+> Come back up slowly.
+! Rounding your back to go lower.
+! Going heavy. A light bar is enough.
+seated-good-morning: Sit on a bench with your feet wide and a light bar on your upper back.
+
+== floor back exercises
+> Move slowly and keep your neck in line with your back.
+> Hold the top for about two seconds.
+> Come back down with control.
+! Looking up, which bends your neck.
+! Arching as far as you can instead of reaching long.
+! Rushing the reps.
+superman: Lie on your stomach with your arms in front of you, then lift your arms and legs a little.
+bird-dog: Start on your hands and knees, then reach one arm forward and the opposite leg back. | Letting your hips turn to the side.
+
+== deadlift
+> Take a big breath, brace your stomach and pull the slack out of the bar.
+> Push the floor away and keep the weight close to your legs.
+> Stand tall, then push your hips back to lower it.
+! Rounding your lower back.
+! Letting the weight drift away from your legs.
+! Leaning back at the top.
+deadlift: Stand with the bar over the middle of your feet, bend down and grip it just outside your legs.
+trap-bar-deadlift: Stand in the middle of the bar, bend your knees and hips and hold the handles.
+sumo-deadlift: Stand with your feet wide and toes out, and grip the bar between your legs. | Letting your knees fall inwards.
+deficit-deadlift: Stand on a plate or a low step with the bar over the middle of your feet, and grip it just outside your legs. | Going so low that your back rounds. Use a lower step.
+rack-pull: Set the bar on the safety pins just below your knees and grip it just outside your legs.
+
+== romanian deadlift
+> Keep a small bend in your knees that doesn't change, and your back flat.
+> Push your hips back and slide the weight down close to your legs.
+> Stop when you feel a strong stretch in the back of your thighs, then push your hips forward to stand up.
+! Rounding your back to go lower.
+! Bending your knees more, which makes it a squat.
+! Letting the weight drift away from your legs.
+romanian-deadlift: Stand tall and hold the bar in front of your thighs at shoulder width.
+dumbbell-romanian-deadlift: Stand tall with a dumbbell in each hand in front of your thighs.
+smith-romanian-deadlift: Stand close to the bar, grip it at shoulder width and turn it to unlock it.
+cable-romanian-deadlift: Set the pulley at the bottom, hold a bar and take a step back.
+stiff-leg-deadlift: Stand tall with the bar in front of your thighs and your knees almost straight.
+dumbbell-stiff-leg-deadlift: Stand tall with a dumbbell in each hand and your knees almost straight.
+one-leg-romanian-deadlift: Stand on one leg with the dumbbell in your hand, and let the other leg go back as you lean. | Opening your hips to the side.
+b-stance-romanian-deadlift: Put most of your weight on the front foot and only the toes of the other foot just behind it. | Pushing with the back foot.
+
+== cable pull-through
+> Push your hips back and let the rope go between your legs.
+> Push your hips forward and squeeze your glutes to stand tall.
+> Keep your arms straight and relaxed.
+! Pulling with your arms.
+! Squatting down instead of pushing your hips back.
+! Leaning back at the top.
+cable-pull-through: Set a rope at the bottom, stand with your back to it, reach between your legs and take a few steps forward.
+
+== kettlebell swing
+> Push your hips back and swing the kettlebell between your legs, close to your body.
+> Push your hips forward fast, so the kettlebell floats to chest height.
+> Let it fall and push your hips back again at the last moment.
+! Lifting with your arms.
+! Squatting instead of pushing your hips back.
+! Rounding your back at the bottom.
+kettlebell-swing: Stand with your feet a bit wider than your hips and the kettlebell on the floor just in front of you.
+
+== reverse hyperextension
+> Hold the handles and keep your stomach tight.
+> Raise your legs behind you until they are in line with your body.
+> Lower them slowly.
+! Swinging your legs.
+! Arching your back to lift higher.
+reverse-hyperextension: Lie with your stomach on the pad and your hips at the edge, legs hanging down.
+
+== biceps curl
+> Keep your elbows close to your sides and your wrists straight.
+> Curl up without moving your upper arms forward.
+> Lower slowly until your arms are almost straight.
+! Swinging your body to lift the weight.
+! Letting your elbows drift forward.
+! Dropping the weight on the way down.
+barbell-curl: Stand and hold the bar at shoulder width, palms facing forward.
+ez-bar-curl: Stand and hold the angled parts of the bar, hands at about shoulder width.
+close-grip-curl: Stand and hold the inner angles of the bar, hands closer than your shoulders.
+wide-grip-curl: Stand and hold the bar wider than your shoulders, palms facing forward.
+dumbbell-curl: Stand with a dumbbell in each hand, palms facing forward.
+seated-dumbbell-curl: Sit tall on a bench with a dumbbell in each hand, palms facing forward.
+alternating-dumbbell-curl: Stand with a dumbbell in each hand and curl one arm at a time.
+cable-curl: Set the pulley at the bottom and hold a bar at shoulder width.
+one-arm-cable-curl: Set the pulley at the bottom and hold a single handle with one hand.
+lying-cable-curl: Lie on the floor or a bench facing the low pulley and hold the bar with straight arms.
+band-curl: Stand on the band and hold an end in each hand, palms facing forward.
+
+== hammer curl
+> Keep your palms facing each other from start to finish.
+> Curl up with your elbows close to your sides.
+> Lower slowly until your arms are almost straight.
+! Turning your palms up, which makes it a normal curl.
+! Swinging your body to lift the weight.
+! Letting your elbows drift forward.
+hammer-curl: Stand with a dumbbell in each hand, palms facing your body.
+rope-hammer-curl: Set a rope at the bottom and hold its ends, palms facing each other.
+cross-body-hammer-curl: Stand with a dumbbell in each hand and curl one arm at a time towards the opposite shoulder.
+incline-hammer-curl: Sit back on an incline bench and let the dumbbells hang, palms facing each other.
+
+== stretched curl
+> Keep your upper arms still, behind your body.
+> Curl up without bringing your elbows forward.
+> Lower slowly until you feel a stretch in your biceps.
+! Bringing your elbows forward, which loses the stretch.
+! Using the same weight as a normal curl. Go lighter.
+! Stopping before your arms are almost straight.
+incline-dumbbell-curl: Set the bench to about 60 degrees, sit back and let the dumbbells hang.
+behind-body-cable-curl: Set the pulley at the bottom, stand with your back to it and hold the handle with your arm behind you.
+
+== drag curl
+> Pull your elbows back as you lift.
+> Drag the bar up along your body to your lower chest.
+> Lower it the same way, slowly.
+! Letting the bar leave your body.
+! Shrugging your shoulders.
+! Going as heavy as on a normal curl.
+drag-curl: Stand and hold the bar against your thighs at shoulder width, palms facing forward.
+
+== high curl
+> Keep your upper arms level with the floor.
+> Curl your hands towards your head.
+> Let your arms go straight slowly.
+! Letting your elbows drop.
+! Leaning or pulling with your back.
+high-cable-curl: Set both pulleys at shoulder height, stand in the middle and hold a handle in each hand, arms out to the sides.
+
+== preacher curl
+> Keep your upper arms flat on the pad.
+> Curl up until your forearms are almost upright.
+> Lower slowly until your arms are almost straight.
+! Lifting your elbows off the pad.
+! Dropping into the bottom, which strains your elbows.
+! Cutting the bottom half of the rep.
+preacher-curl: Set the seat so your armpits rest on top of the pad, and hold the handles of the machine.
+ez-bar-preacher-curl: Set the seat so your armpits rest on top of the pad, and hold the angled parts of the bar.
+dumbbell-preacher-curl: Put the back of one upper arm on the pad and hold a dumbbell, palm up.
+preacher-hammer-curl: Put the back of one upper arm on the pad and hold a dumbbell, thumb up.
+cable-preacher-curl: Put a preacher bench in front of a low pulley and hold the bar.
+machine-curl: Set the seat so your upper arms lie flat on the pad and your elbows line up with the turning point.
+
+== spider curl
+> Let your arms hang straight down and keep your upper arms still.
+> Curl up and squeeze at the top.
+> Lower slowly until your arms are straight.
+! Swinging the weight.
+! Moving your elbows back.
+! Going too heavy to squeeze at the top.
+spider-curl: Lie with your chest on an incline bench and let the dumbbells hang in front of it.
+prone-incline-curl: Lie with your chest on an incline bench and let the dumbbells hang, palms facing forward.
+
+== concentration curl
+> Keep your upper arm still against your thigh.
+> Curl up towards your shoulder and squeeze.
+> Lower slowly until your arm is almost straight.
+! Leaning back to help.
+! Moving your elbow off your thigh.
+concentration-curl: Sit with your legs apart, lean forward and rest the back of your upper arm on your inner thigh.
+
+== zottman curl
+> Curl up with your palms facing up.
+> At the top, turn your palms to face down.
+> Lower slowly like this, then turn them up again at the bottom.
+! Dropping the weight on the way down, which is the part that trains your forearms.
+! Using your normal curl weight. Go lighter.
+! Swinging your body.
+zottman-curl: Stand with a dumbbell in each hand, palms facing forward.
+
+== reverse curl
+> Keep your palms facing down and your wrists straight.
+> Curl up with your elbows close to your sides.
+> Lower slowly until your arms are almost straight.
+! Letting your wrists bend.
+! Using your normal curl weight. Go lighter.
+! Swinging your body.
+reverse-barbell-curl: Stand and hold the bar at shoulder width, palms facing down.
+reverse-dumbbell-curl: Stand with a dumbbell in each hand, palms facing your thighs.
+reverse-cable-curl: Set the pulley at the bottom and hold a bar with your palms facing down.
+
+== wrist curl
+> Let your hands drop until you feel a stretch in your forearms.
+> Curl your hands up as far as they go, moving only your wrists.
+> Lower slowly.
+! Lifting your forearms off your support.
+! Bouncing at the bottom.
+! Going heavy with tiny reps.
+barbell-wrist-curl: Rest your forearms on a bench or your thighs, palms up, with your wrists past the edge.
+dumbbell-wrist-curl: Rest your forearm on a bench or your thigh, palm up, with your wrist past the edge.
+cable-wrist-curl: Sit at a low pulley, rest your forearms on your thighs with your palms up and hold the bar.
+reverse-wrist-curl: Rest your forearms on a bench or your thighs, palms down, with your wrists past the edge.
+dumbbell-reverse-wrist-curl: Rest your forearm on a bench or your thigh, palm down, with your wrist past the edge.
+
+== wrist roller
+> Turn one wrist after the other to roll the weight up.
+> Roll it back down just as slowly.
+> Keep your arms still the whole time.
+! Letting the weight unroll by itself.
+! Dropping your arms as you get tired.
+wrist-roller: Stand and hold the roller in front of you with both hands, the weight hanging down.
+
+== plate pinch
+> Stand tall with your shoulders down.
+> Squeeze the plates between your thumb and fingers.
+> Hold for the time, then put them down before they slip.
+! Hooking your fingers under the edge.
+! Standing with your feet under the plates.
+plate-pinch: Put two smooth plates together, smooth sides out, and pick them up with your fingertips and thumb.
+
+== dead hang
+> Wrap your thumbs around the bar and let your body go long.
+> Keep your shoulders slightly active, not stuck to your ears.
+> Breathe calmly and hold for the time.
+! Swinging.
+! Jumping off when your grip fails. Step down instead.
+dead-hang: Use a step to reach the bar, and hang with straight arms at shoulder width.
+
+== pushdown
+> Keep your upper arms still, close to your sides.
+> Push down until your arms are straight and squeeze.
+> Come back slowly until your forearms are just above level.
+! Letting your elbows move forward and back.
+! Leaning over the weight to push with your body.
+! Cutting the rep before your arms are straight.
+triceps-pushdown: Set the pulley at the top, hold the rope or bar and lean forward very slightly.
+straight-bar-pushdown: Set the pulley at the top and hold a straight bar with your palms facing down.
+v-bar-pushdown: Set the pulley at the top and hold the V bar with your palms facing down.
+reverse-grip-pushdown: Set the pulley at the top and hold the bar with your palms facing up. | Letting your wrists bend back.
+one-arm-pushdown: Set the pulley at the top and hold a single handle with one hand.
+band-pushdown: Fix a band above your head and hold an end in each hand.
+
+== triceps extension machine
+> Keep your upper arms on the pad and your back still.
+> Push until your arms are straight and squeeze.
+> Come back slowly until you feel a stretch.
+! Lifting your elbows off the pad.
+! Pushing with your shoulders.
+! Letting the weight drop back.
+machine-triceps-extension: Set the seat so your elbows line up with the turning point of the machine.
+
+== kickback
+> Lift your upper arm until it is level with your body, and keep it there.
+> Straighten your arm behind you and squeeze.
+> Come back slowly, moving only your forearm.
+! Swinging your upper arm.
+! Using too much weight to straighten your arm.
+! Rounding your back.
+dumbbell-kickback: Lean forward with a flat back, one hand on a bench and a dumbbell in the other.
+cable-kickback: Set the pulley at the bottom, lean forward with a flat back and hold the handle in one hand.
+
+== lying triceps extension
+> Point your elbows at the ceiling, or slightly behind your head.
+> Bend only your elbows and lower the weight to your forehead or just behind it.
+> Straighten your arms without moving your elbows.
+! Letting your elbows flare out wide.
+! Moving your upper arms, which makes it a press.
+! Lowering too fast, close to your face.
+skull-crusher: Lie on a flat bench and hold the bar over your shoulders with a narrow grip.
+decline-skull-crusher: Hook your legs under the pads of a decline bench and hold the bar over your shoulders with a narrow grip.
+incline-skull-crusher: Lie back on an incline bench and hold the bar over your head with a narrow grip.
+lying-dumbbell-extension: Lie on a flat bench and hold the dumbbells over your shoulders, palms facing each other.
+lying-cable-extension: Put a flat bench in front of a low pulley, lie with your head towards it and hold the bar over your shoulders.
+
+== overhead triceps extension
+> Keep your upper arms close to your head and your stomach tight.
+> Bend your elbows and let the weight go behind your head until you feel a stretch.
+> Straighten your arms without moving your elbows.
+! Arching your lower back.
+! Letting your elbows flare out wide.
+! Cutting the stretch at the bottom.
+overhead-cable-extension: Stand with your back to the cable, hold the handle behind your head and take a step forward.
+rope-overhead-extension: Stand with your back to the cable, hold the ends of a rope behind your head and take a step forward.
+one-arm-overhead-cable-extension: Stand with your back to the cable and hold a single handle behind your head with one hand.
+dumbbell-overhead-extension: Stand or sit and hold one dumbbell over your head with both hands.
+seated-overhead-extension: Sit with your back supported and hold one dumbbell over your head with both hands.
+one-arm-overhead-dumbbell-extension: Stand or sit and hold a light dumbbell over your head with one hand.
+overhead-barbell-extension: Stand or sit and hold the bar over your head with a narrow grip.
+kettlebell-overhead-extension: Stand or sit and hold the kettlebell over your head by the sides of its handle.
+band-overhead-extension: Stand on the band, or fix it low behind you, and hold the other end behind your head.
+
+== jm press
+> Lower the bar towards your neck by bending your elbows and letting them move forward a little.
+> Stop when your forearms touch your upper arms.
+> Press back up with your triceps.
+! Going heavy before you know the path.
+! Flaring your elbows out.
+! Lowering to your chest, which makes it a close-grip press.
+jm-press: Lie on a flat bench and hold the bar over your upper chest, hands at shoulder width.
+
+== tate press
+> Keep your elbows pointing out to the sides.
+> Bend your elbows and lower the dumbbells to your chest.
+> Straighten your arms by moving only your forearms.
+! Moving your upper arms.
+! Dropping the dumbbells on your chest.
+tate-press: Lie on a bench and hold the dumbbells over your chest, palms facing your feet.
+
+== barbell squat
+> Take a big breath and brace your stomach.
+> Sit down between your hips, with your knees following your toes.
+> Go as deep as your back stays flat, then push the floor away to stand up.
+! Letting your knees fall inwards.
+! Lifting your heels.
+! Rounding your lower back at the bottom.
+back-squat: Put the bar on your upper back, step back and stand with your feet about shoulder width.
+front-squat: Rest the bar on the front of your shoulders with your elbows high, feet about shoulder width. | Dropping your elbows, so the bar rolls forward.
+smith-squat: Put the bar on your upper back, place your feet slightly in front of it and turn the bar to unlock it.
+pause-squat: Put the bar on your upper back and stand at shoulder width. Stay still at the bottom for two seconds on every rep. | Relaxing in the pause. Stay tight.
+zercher-squat: Hold the bar in the bend of your elbows, close to your body, feet about shoulder width.
+overhead-squat: Hold a light bar overhead with a wide grip and straight arms, feet about shoulder width. | Letting the bar drift forward.
+box-squat: Put the bar on your upper back with a box or bench behind you. Sit down on it with control, then stand up. | Dropping onto the box.
+
+== squat with light weight
+> Keep your chest up and your whole foot on the floor.
+> Sit down between your hips, with your knees following your toes.
+> Go as deep as you can with a flat back, then stand up.
+! Letting your knees fall inwards.
+! Lifting your heels.
+! Stopping high when you could go deeper.
+goblet-squat: Hold one dumbbell upright against your chest, feet about shoulder width.
+dumbbell-squat: Stand with a dumbbell in each hand at your sides, feet about shoulder width.
+kettlebell-front-squat: Hold the kettlebells at your shoulders, feet about shoulder width.
+bodyweight-squat: Stand with your feet about shoulder width and your arms in front of you.
+band-squat: Stand on the band and hold the ends at your shoulders.
+sumo-squat: Stand with your feet wide and toes out, and hold a dumbbell between your legs.
+
+== squat machine
+> Keep your back and hips against the pad and your whole foot on the plate.
+> Lower slowly as deep as you can without your lower back rounding.
+> Push through your whole foot until your legs are almost straight.
+! Letting your knees fall inwards.
+! Lifting your heels.
+! Loading so much that you only do half reps.
+hack-squat: Put your shoulders under the pads and your feet about shoulder width in the middle of the plate.
+narrow-hack-squat: Put your shoulders under the pads and your feet closer than your hips.
+pendulum-squat: Put your shoulders under the pads and your feet about shoulder width in the middle of the plate.
+v-squat: Put your shoulders under the pads and your feet about shoulder width on the plate.
+lying-machine-squat: Lie back with your shoulders under the pads and your feet about shoulder width on the plate.
+
+== belt squat
+> Stand tall and release the weight.
+> Sit down between your hips, with your knees following your toes.
+> Push through your whole foot to stand up.
+! Pulling yourself up with your hands.
+! Letting your knees fall inwards.
+! Lifting your heels.
+belt-squat: Put the belt around your hips, hook it on and place your feet about shoulder width.
+
+== leg press
+> Lower slowly until your knees are bent well past 90 degrees, or as far as your hips stay down.
+> Push through your whole foot, with your knees following your toes.
+> Stop just before your knees lock.
+! Letting your hips curl off the seat.
+! Letting your knees fall inwards.
+! Loading so much that you only do half reps.
+leg-press: Sit with your back flat on the pad and your feet about shoulder width in the middle of the plate.
+narrow-leg-press: Sit with your back flat on the pad and your feet close together in the middle of the plate.
+one-leg-press: Sit with your back flat on the pad and one foot in the middle of the plate. Start with less than half your usual weight.
+horizontal-leg-press: Set the seat so your knees start well bent, feet about shoulder width on the plate.
+smith-leg-press: Lie on your back under the bar with your feet on it, and set the safety stops before you unlock it. | Skipping the safety stops.
+
+== pistol squat
+> Hold one leg straight in front of you and reach your arms forward.
+> Lower slowly on the other leg, with your whole foot on the floor.
+> Push the floor away to stand up.
+! Dropping the last part of the way.
+! Letting your knee fall inwards.
+! Starting too hard. Sit down to a bench first.
+pistol-squat: Stand on one leg, next to something you can hold if you need it.
+
+== wall sit
+> Slide down until your thighs are about level with the floor.
+> Keep your whole back on the wall and your feet flat.
+> Breathe calmly and hold for the time.
+! Pushing on your thighs with your hands.
+! Sitting higher as you get tired.
+! Holding your breath.
+wall-sit: Lean your back against a wall with your feet about two steps in front of it.
+
+== bodyweight knee extension
+> Keep a straight line from your knees to your shoulders.
+> Lean back slowly as far as you can control.
+> Use the front of your thighs to come back up.
+! Bending at your hips, which makes it easier.
+! Going too low too soon. Add depth week by week.
+! Carrying on with knee pain.
+sissy-squat: Hold something stable, rise onto your toes and let your knees move forward.
+reverse-nordic: Kneel on something soft with your knees at hip width.
+
+== leg extension
+> Hold the handles and keep your hips down.
+> Straighten your legs and squeeze the front of your thighs.
+> Lower slowly until your knees are well bent.
+! Lifting your hips off the seat.
+! Kicking the weight up.
+! Letting it drop on the way down.
+leg-extension: Set the back so your knees line up with the turning point, and the pad just above your feet.
+one-leg-extension: Set the back so your knee lines up with the turning point, and use one leg at a time.
+
+== lunge and split squat
+> Keep your chest up and your front foot flat.
+> Lower until your back knee is just above the floor.
+> Push through your front foot to come back up.
+! Letting your front knee fall inwards.
+! Pushing mostly with your back leg.
+! Taking steps so short that your front heel lifts.
+bulgarian-split-squat: Put the top of your back foot on a bench and hold a dumbbell in each hand.
+split-squat: Stand with one foot well in front of the other and hold a dumbbell in each hand. Your feet stay where they are.
+smith-split-squat: Put the bar on your upper back, one foot in front of it and one behind, then unlock it. Your feet stay where they are.
+walking-lunge: Hold a dumbbell in each hand, take a big step forward, then bring the back foot through into the next step.
+barbell-walking-lunge: Put the bar on your upper back, take a big step forward, then bring the back foot through into the next step.
+bodyweight-walking-lunge: Take a big step forward, then bring the back foot through into the next step.
+barbell-lunge: Put the bar on your upper back and take a big step forward, then push back to where you started.
+reverse-lunge: Hold a dumbbell in each hand and take a big step back, then return to where you started.
+deficit-reverse-lunge: Stand on a low step with the bar on your upper back and take a big step back and down.
+smith-lunge: Put the bar on your upper back, unlock it and take a big step back with one foot.
+curtsy-lunge: Hold a dumbbell in each hand and step back and across, behind your other leg. | Turning your hips instead of stepping across.
+
+== side lunge
+> Push your hips back and bend that knee, with the other leg straight.
+> Go down until you feel a stretch on your inner thigh.
+> Push off to come back to the middle.
+! Letting your bent knee fall inwards.
+! Lifting your heel.
+! Rounding your back.
+side-lunge: Stand tall, hold a dumbbell at your chest and take a big step to the side.
+
+== step-up
+> Put your whole foot on the box and lean forward a little.
+> Push through that foot to stand up, without jumping off the other one.
+> Lower yourself slowly.
+! Pushing off with the foot on the floor.
+! Using a box so high that your back rounds.
+! Dropping down on the way back.
+step-up: Stand in front of a box at about knee height with a dumbbell in each hand.
+barbell-step-up: Stand in front of a box at about knee height with the bar on your upper back.
+
+== step-down
+> Bend your standing leg slowly until your other heel touches the floor.
+> Keep your hips level and your knee over your toes.
+> Push through your standing foot to come back up.
+! Dropping the last part.
+! Letting your knee fall inwards.
+! Pushing off the floor with the lower foot.
+step-down: Stand on a low step on one leg, with the other foot in the air in front of it.
+
+== leg curl
+> Keep your hips still and hold the handles.
+> Bend your knees and pull your heels towards you as far as they go.
+> Go back slowly until your legs are almost straight.
+! Lifting your hips or arching your back.
+! Kicking the weight and letting it drop.
+! Cutting the stretch at the end.
+seated-leg-curl: Set the back so your knees line up with the turning point, and lock the pad over your thighs.
+lying-leg-curl: Lie down with your knees just past the edge of the pad and the roller just above your heels.
+standing-leg-curl: Stand with one thigh against the pad and the roller just above your heel.
+one-leg-curl: Set the machine as usual, with your knee at the turning point, and use one leg at a time.
+cable-leg-curl: Put a strap on your ankle, face a low pulley and hold on to the frame.
+band-leg-curl: Fix a band low in front of you, loop it around your ankles and lie or sit facing it.
+
+== nordic curl
+> Keep a straight line from your knees to your shoulders.
+> Lean forward as slowly as you can.
+> Catch yourself with your hands, then push off a little to come back up.
+! Bending at your hips.
+! Falling instead of braking.
+! Doing many reps on your first day. This one makes you very sore.
+nordic-curl: Kneel on something soft and have your ankles held down by a pad or a partner.
+
+== glute-ham raise
+> Start upright, with a straight line from your knees to your shoulders.
+> Lower your body forward slowly until it is about level with the floor.
+> Pull with the back of your thighs to come up.
+! Bending at your hips to come up.
+! Arching your lower back.
+! Dropping fast.
+glute-ham-raise: Set the foot plate so your knees are on or just behind the pad, and lock your feet.
+
+== floor leg curl
+> Lift your hips until your body is straight.
+> Pull your heels towards your hips.
+> Let them go out again slowly, with your hips still up.
+! Letting your hips drop.
+! Rushing the way out.
+ball-leg-curl: Lie on your back with your heels on a large ball.
+hamstring-slide: Lie on your back with your heels on sliders or a towel on a smooth floor.
+
+== hip thrust
+> Keep your chin down and your ribs low.
+> Push through your heels until your hips are in line with your knees and shoulders.
+> Squeeze your glutes for a second, then lower slowly.
+! Arching your lower back at the top.
+! Feet too far away, so you feel it in the back of your thighs.
+! Stopping before your hips are straight.
+hip-thrust: Sit with your upper back against a bench and the padded bar over your hips, feet flat and knees bent.
+machine-hip-thrust: Put your upper back on the pad and the belt or pad over your hips, feet flat on the plate.
+smith-hip-thrust: Put your upper back on a bench and the padded bar over your hips, then turn it to unlock it.
+dumbbell-hip-thrust: Sit with your upper back against a bench and hold a dumbbell on your hips.
+one-leg-hip-thrust: Sit with your upper back against a bench, one foot flat and the other leg in the air. | Letting one hip drop.
+glute-bridge: Lie on your back with your knees bent and your feet flat, close to your hips.
+barbell-glute-bridge: Lie on your back with your knees bent and the padded bar over your hips.
+one-leg-glute-bridge: Lie on your back with one foot flat and the other leg in the air. | Letting one hip drop.
+frog-pump: Lie on your back with the soles of your feet together and your knees open.
+
+== glute kickback
+> Brace your stomach so your back doesn't move.
+> Push your leg back with your glutes until your hip is straight.
+> Bring it back slowly.
+! Arching your lower back to go higher.
+! Swinging your leg.
+! Turning your hips to the side.
+cable-glute-kickback: Put a strap on your ankle, face a low pulley and hold on to the frame.
+machine-glute-kickback: Lean on the pad of the machine and put one foot on the plate.
+quadruped-kickback: Start on your hands and knees, and lift one leg with the knee bent.
+band-hip-extension: Fix a band low in front of you, loop it around your ankle and hold something stable.
+
+== hip abduction
+> Keep your hips still and your stomach tight.
+> Move your leg out using the side of your hip.
+> Come back slowly, without letting it snap back.
+! Leaning or turning your body to go further.
+! Going too fast.
+! Using so much weight that the movement gets tiny.
+hip-abduction-machine: Sit with the pads on the outside of your knees and push both legs out.
+standing-hip-abduction-machine: Stand on one leg with the pad on the outside of the other leg, and hold the handles.
+cable-hip-abduction: Put a strap on your far ankle, stand sideways to a low pulley and hold on to the frame.
+side-lying-leg-raise: Lie on your side with your legs straight and lift the top leg, toes pointing forward.
+clamshell: Lie on your side with your knees bent and a band above them, feet together, and open your top knee.
+
+== band walk
+> Bend your knees a little and keep your feet apart.
+> Take small steps to the side and keep the band tight.
+> Do the same number of steps back.
+! Letting your knees fall inwards.
+! Bringing your feet together between steps.
+! Rocking your body from side to side.
+band-walk: Put a band around your legs, above your knees or at your ankles.
+
+== hip adduction
+> Keep your hips still and your stomach tight.
+> Squeeze your leg inwards with your inner thigh.
+> Go back out slowly until you feel a stretch.
+! Opening wider than feels good.
+! Letting the weight snap back.
+! Leaning your body to help.
+hip-adduction-machine: Sit with the pads on the inside of your knees and close both legs.
+cable-hip-adduction: Put a strap on your near ankle, stand sideways to a low pulley and hold on to the frame.
+band-hip-adduction: Fix a band low beside you, loop it around your near ankle and hold something stable.
+
+== copenhagen plank
+> Lift your hips until your body makes a straight line.
+> Press your top leg down into the bench.
+> Breathe calmly and hold for the time.
+! Letting your hips drop.
+! Starting with your foot on the bench if it hurts. Put your knee on it instead.
+copenhagen-plank: Lie on your side on your forearm, with your top leg on a bench and the other one under it.
+
+== standing calf raise
+> Lower your heels slowly until you feel a stretch.
+> Push up onto your toes as high as you can.
+> Hold the top for a second.
+! Bouncing at the bottom.
+! Bending your knees to help.
+! Small, fast reps.
+standing-calf-raise: Put your shoulders under the pads and the front of your feet on the step, legs straight.
+leg-press-calf-raise: Sit in the leg press with straight legs and only the front of your feet on the edge of the plate. | Taking your feet off while the safety is open.
+donkey-calf-raise: Lean forward with the pad on your lower back and the front of your feet on the step.
+dumbbell-calf-raise: Stand with the front of your feet on a step and a dumbbell in each hand.
+barbell-calf-raise: Stand with the bar on your upper back and the front of your feet on a low step.
+smith-calf-raise: Put the bar on your upper back and the front of your feet on a step, then unlock it.
+bodyweight-calf-raise: Stand with the front of your feet on a step and hold something for balance.
+band-calf-raise: Stand on the band with the front of your feet and hold the ends at your shoulders.
+
+== seated calf raise
+> Lower your heels slowly until you feel a stretch.
+> Push up onto your toes as high as you can.
+> Hold the top for a second.
+! Bouncing at the bottom.
+! Pulling the weight up with your hands.
+! Small, fast reps.
+seated-calf-raise: Sit with the pads on your lower thighs and the front of your feet on the step.
+barbell-seated-calf-raise: Sit with the front of your feet on a step and a padded bar on your lower thighs.
+dumbbell-seated-calf-raise: Sit with the front of your feet on a step and a dumbbell on each thigh, near your knees.
+
+== plank
+> Make a straight line from your head to your heels.
+> Squeeze your glutes and pull your ribs down.
+> Breathe calmly and hold for the time.
+! Letting your hips sag or stick up.
+! Holding your breath.
+! Going on after your shape is gone. Stop there.
+plank: Rest on your forearms and toes, elbows under your shoulders.
+side-plank: Lie on your side and lift your hips, with your elbow under your shoulder.
+
+== crunch
+> Breathe out and curl your ribs towards your hips.
+> Squeeze your stomach for a second.
+> Go back slowly until your stomach is long again.
+! Pulling on your neck.
+! Bending at your hips instead of curling your back.
+! Going fast and using a swing.
+crunch: Lie on your back with your knees bent and your hands lightly next to your head.
+machine-crunch: Set the seat so the turning point is next to your stomach, and hold the handles.
+decline-crunch: Hook your legs under the pads of a decline bench and cross your arms on your chest.
+ball-crunch: Lie with your lower back on a large ball and your feet flat on the floor.
+weighted-crunch: Lie on your back with your knees bent and hold a weight on your chest.
+cable-crunch: Set a rope at the top, kneel in front of it and hold the ends next to your head.
+seated-cable-crunch: Sit with your back to a high pulley and hold the handle next to your head.
+standing-cable-crunch: Stand with a high pulley behind or in front of you and hold the rope next to your head.
+
+== sit-up
+> Breathe out and curl up, starting with your head and ribs.
+> Come up until your chest is close to your thighs.
+> Roll back down slowly.
+! Pulling on your neck.
+! Throwing your arms to get up.
+! Dropping back down.
+sit-up: Lie on your back with your knees bent and your feet flat or hooked.
+
+== leg raise
+> Breathe out and lift your legs with control.
+> At the top, curl your hips up so your stomach does the work.
+> Lower slowly, as far as your lower back stays still.
+! Swinging.
+! Arching your lower back on the way down.
+! Only bending at the hips, without curling them up.
+hanging-leg-raise: Hang from the bar with straight arms. Bend your knees if straight legs are too hard.
+hanging-pike: Hang from the bar and lift your straight legs all the way to your hands.
+captains-chair-raise: Rest your forearms on the pads, with your back against the support and your legs hanging.
+lying-leg-raise: Lie on your back with your legs straight and your hands next to or under your hips.
+reverse-crunch: Lie on your back with your knees bent over your hips.
+
+== v-up
+> Lift your legs and upper body at the same time.
+> Reach for your feet at the top.
+> Lower both slowly.
+! Throwing yourself up.
+! Letting your legs drop.
+v-up: Lie on your back with your legs straight and your arms behind your head.
+
+== lower back on the floor
+> Press your lower back into the floor and keep it there.
+> Breathe out slowly.
+> Stop as soon as your lower back lifts.
+! Letting your lower back arch.
+! Holding your breath.
+! Going too hard too soon. Bend your knees to make it easier.
+dead-bug: Lie on your back with your arms up and knees over your hips, then lower one arm and the opposite leg.
+hollow-hold: Lie on your back and lift your straight legs and shoulders a little off the floor, arms behind you. Hold for the time.
+
+== rollout
+> Squeeze your glutes and pull your ribs down.
+> Go forward slowly, as far as your back stays flat.
+> Pull yourself back with your stomach.
+! Letting your lower back sag.
+! Going further than you can control.
+! Pulling back with your hips first.
+ab-wheel: Kneel on something soft and hold the wheel under your shoulders.
+barbell-rollout: Kneel behind a bar with round plates and hold it at shoulder width.
+ring-fallout: Hold the rings at hip height, lean forward and let your arms go in front of you.
+
+== mountain climber
+> Bring one knee towards your chest.
+> Switch legs quickly, with your hips low.
+> Keep your shoulders over your hands.
+! Bouncing your hips up and down.
+! Letting your shoulders drift back.
+mountain-climber: Start in a push-up position with your hands under your shoulders.
+
+== hold against a turn
+> Push the handle straight out in front of your chest.
+> Hold for two seconds and don't let the cable turn you.
+> Bring it back to your chest slowly.
+! Letting your hips or shoulders turn.
+! Standing too close, so the cable has no pull.
+! Rushing. The hold is the exercise.
+pallof-press: Set the pulley at chest height, stand sideways to it and hold the handle at your chest with both hands.
+
+== twist
+> Brace your stomach and keep your back long.
+> Turn your ribs and shoulders, not only your arms.
+> Come back with control and do the other side.
+! Moving only your arms.
+! Going fast and using a swing.
+! Rounding your lower back.
+russian-twist: Sit on the floor, lean back a little and hold your hands or a weight in front of you.
+cable-woodchop: Set the pulley at the top, stand sideways to it and pull the handle down across your body.
+cable-lift: Set the pulley at the bottom, stand sideways to it and pull the handle up across your body.
+landmine-rotation: Hold the end of a landmine bar in front of your face with both hands, and move it from side to side.
+machine-rotation: Set the machine to a starting turn that feels good, and lock your legs in.
+
+== side crunch
+> Breathe out and bring your shoulder towards the opposite knee or your hip.
+> Squeeze the side of your stomach.
+> Go back slowly.
+! Pulling on your neck.
+! Moving only your elbow.
+! Rushing the reps.
+bicycle-crunch: Lie on your back with your hands next to your head and bring the opposite knee in as you turn.
+oblique-crunch: Lie on your back with your knees bent, or dropped to one side, and your hands next to your head.
+decline-oblique-crunch: Hook your legs under the pads of a decline bench and put your hands next to your head.
+
+== side bend
+> Lean straight to the side with the weight until you feel a stretch.
+> Pull yourself back up with the other side of your stomach.
+> Finish standing tall, then change sides after the set.
+! Leaning forward or backward.
+! Holding a weight in both hands, which cancels out.
+! Bending with a jerk.
+dumbbell-side-bend: Stand tall with a dumbbell in one hand.
+
+== carry
+> Stand tall with your shoulders down and your stomach tight.
+> Walk with small, steady steps.
+> Put the weight down with a flat back.
+! Leaning to one side.
+! Shrugging your shoulders.
+! Rounding your back when you pick it up.
+farmers-carry: Pick up a heavy dumbbell in each hand.
+suitcase-carry: Pick up one heavy dumbbell, in one hand only.
+
+== cable side crunch
+> Bend straight down to the side, towards the pulley.
+> Squeeze the side of your stomach for a second.
+> Come back slowly until you stand tall, then change sides after the set.
+! Leaning forward or backward.
+! Pulling with your arm.
+! Moving your hips instead of your ribs.
+cable-side-bend: Set the pulley above your head, stand sideways to it and hold the handle next to your shoulder with the near hand.
+
+== y raise
+> Keep your arms almost straight and your shoulders down.
+> Raise your hands up and out until your arms make a Y.
+> Lower slowly all the way.
+! Shrugging, so your neck does the work.
+! Leaning back to get the weight up.
+! Going heavy. This one works best light.
+cable-y-raise: Set both pulleys at the bottom, face them and hold the opposite cable in each hand.
+
+== wide row to the chest
+> Keep your elbows out to the sides, in line with your shoulders.
+> Pull the bar to your upper chest.
+> Lower it slowly until your arms are straight.
+! Tucking your elbows in, which makes it a normal row.
+! Standing up a bit more with each rep.
+! Going heavy. Your rear shoulders are small.
+barbell-rear-delt-row: Bend forward at your hips with a flat back and hold the bar with a wide grip.

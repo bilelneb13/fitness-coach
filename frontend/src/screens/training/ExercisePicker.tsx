@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeftRight, Plus } from 'lucide-react'
-import { ExercisePhoto } from '../../components/ExercisePhoto'
 import { Button } from '../../components/ui/Button'
 import { Chip } from '../../components/ui/Chip'
 import { Sheet } from '../../components/ui/Sheet'
+import { DetailsPhoto, ExerciseDetails } from './ExerciseDetails'
 import { training, type Exercise } from '../../lib/training'
 import { equipment, humanize, muscleAndEquipment, muscleLabel, patterns } from '../../lib/format'
 import { exercisesFor, groupOf, muscleGroups, searchExercises } from '../../lib/muscles'
@@ -46,6 +46,7 @@ export function ExercisePicker({ title, change = false, startMuscle, startQuery 
   const [group, setGroup] = useState(startMuscle ? groupOf(startMuscle) : null)
   const [partKey, setPart] = useState<string | null>(null)
   const [equip, setEquip] = useState<string | null>(null)
+  const [details, setDetails] = useState<Exercise | null>(null)
   const [creating, setCreating] = useState(false)
   const top = useRef<HTMLDivElement>(null)
 
@@ -69,9 +70,9 @@ export function ExercisePicker({ title, change = false, startMuscle, startQuery 
   const rows = (list: Exercise[]) => (
     <ul className="m-0 flex list-none flex-col p-0">
       {list.map((e) => (
-        <li key={e.id} className="[contain-intrinsic-size:auto_80px] [content-visibility:auto]">
-          <button type="button" onClick={() => onPick(e)} className="flex w-full items-center gap-3 border-0 bg-transparent px-0 py-2 text-left">
-            <ExercisePhoto exercise={e} className="h-16 w-21 shrink-0 rounded-xl" />
+        <li key={e.id} className="flex items-center gap-3 [contain-intrinsic-size:auto_80px] [content-visibility:auto]">
+          <DetailsPhoto exercise={e} className="h-16 w-21" onOpen={() => setDetails(e)} />
+          <button type="button" onClick={() => onPick(e)} className="flex min-w-0 flex-1 items-center gap-3 self-stretch border-0 bg-transparent px-0 py-2 text-left">
             <span className="min-w-0 flex-1">
               <span className="block text-[17px] font-semibold leading-tight">{e.name}</span>
               <span className="block text-sm text-soft">
@@ -92,6 +93,10 @@ export function ExercisePicker({ title, change = false, startMuscle, startQuery 
 
   return (
     <Sheet tall title={heading} onClose={onClose} onBack={back}>
+      {details && (
+        <ExerciseDetails exercise={details} onClose={() => setDetails(null)}
+          action={{ label: change ? 'Change to this exercise' : 'Add this exercise', onClick: () => onPick(details) }} />
+      )}
       <div ref={top} className="contents">
         {creating ? (
           <CustomExerciseForm initialName={query} initialMuscle={group?.muscles[0] ?? 'CHEST'}
