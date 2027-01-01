@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addonsFor, draftFor, guideText, nextDrop, optionsText, platesText, setNotes, setText, toDetails, toggleAddon, typeWeight, weightParts, workSeconds,
+  addonsFor, draftFor, guideText, nextDrop, optionsText, platesText, setNotes, setsLine, setText, toDetails, toggleAddon, typeWeight, weightParts, workSeconds,
 } from './sets'
 import type { SessionExercise, SetView } from './training'
 
@@ -17,6 +17,13 @@ const exercise = (over: Partial<SessionExercise> = {}): SessionExercise => ({
   ...over,
 })
 const stage = { weight: '65', addons: [], reps: '8' }
+
+describe('a session in one line', () => {
+  it('writes a repeated weight once and leaves warm-ups out', () => {
+    expect(setsLine([set({ type: 'WARM_UP', weightKg: 30 }), set(), set({ reps: 7 }), set({ weightKg: 60, reps: 9 })])).toBe('65 kg × 8, 7, 60 kg × 9')
+    expect(setsLine([set({ weightKg: 0 }), set({ weightKg: 0, holdSeconds: 40 })])).toBe('8 reps, 40 s')
+  })
+})
 
 describe('add-on weights', () => {
   it('does the sum both ways', () => {

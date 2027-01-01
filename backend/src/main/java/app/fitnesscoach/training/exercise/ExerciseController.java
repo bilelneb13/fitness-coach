@@ -57,6 +57,12 @@ public class ExerciseController {
         return library.alternatives(household(me), id);
     }
 
+    /** Steps and common mistakes. Empty lists for a custom exercise. */
+    @GetMapping("/{id}/guide")
+    public ExerciseGuides.Guide guide(CurrentMember me, @PathVariable String id) {
+        return ExerciseGuides.of(library.get(household(me), id).id());
+    }
+
     /** Your own history for this exercise, newest first. */
     @GetMapping("/{id}/history")
     public List<HistoryEntry> history(CurrentMember me, @PathVariable String id) {

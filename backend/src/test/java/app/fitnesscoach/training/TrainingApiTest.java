@@ -206,7 +206,11 @@ class TrainingApiTest extends ApiTestSupport {
 
         mvc.perform(get("/api/exercises/lat-pulldown/history").session(partner.http()))
                 .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].machineId").value(nullValue()))
                 .andExpect(jsonPath("$[0].estimatedOneRepMaxKg").value(56.0));
+        mvc.perform(get("/api/exercises/lat-pulldown/guide").session(partner.http()))
+                .andExpect(jsonPath("$.steps.length()").value(4)).andExpect(jsonPath("$.mistakes.length()").value(3));
+        mvc.perform(get("/api/exercises/nope/guide").session(partner.http())).andExpect(status().isNotFound());
     }
 
     @Test
