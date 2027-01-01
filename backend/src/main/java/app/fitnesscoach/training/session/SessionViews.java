@@ -3,8 +3,9 @@ package app.fitnesscoach.training.session;
 import app.fitnesscoach.training.exercise.Exercise;
 import app.fitnesscoach.training.machine.MachineService.MachineView;
 import app.fitnesscoach.training.session.DoubleProgression.Target;
-import app.fitnesscoach.training.session.WarmupPlanner.CardioPlan;
-import app.fitnesscoach.training.session.WarmupPlanner.MobilityPlan;
+import app.fitnesscoach.training.routine.Area;
+import app.fitnesscoach.training.routine.Phase;
+import app.fitnesscoach.training.session.CardioPlanner.CardioPlan;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -63,7 +64,15 @@ public final class SessionViews {
     public record SwapRequest(@NotNull UUID slotId, @NotBlank String exerciseId, Boolean permanent) {
     }
 
-    public record BlocksRequest(BlockStatus mobility, BlockStatus cardio) {
+    public record BlocksRequest(BlockStatus mobility, BlockStatus stretching, BlockStatus cardio) {
+    }
+
+    /** Which drills of one part are done: the whole list each time. */
+    public record DrillsRequest(@NotNull Phase phase, @NotNull @Size(max = 12) List<@NotBlank String> done) {
+    }
+
+    /** A null area follows the exercises again. */
+    public record AreaRequest(Area area) {
     }
 
     public record SlotRequest(@NotNull TimeSlot timeSlot) {
@@ -92,7 +101,16 @@ public final class SessionViews {
                                   MachineView machine, ElsewhereView elsewhere) {
     }
 
-    public record MobilityBlock(MobilityPlan plan, BlockStatus status) {
+    /** @param reps null when the drill is done for time; {@code seconds} is the whole drill, both sides */
+    public record PlannedDrill(String id, String name, String cue, List<String> steps, String feel, Integer reps,
+                               int holdSeconds, boolean perSide, int seconds, boolean inMinimum, boolean done) {
+    }
+
+    public record RoutinePlan(List<PlannedDrill> drills, int fullSeconds, int minimumSeconds, boolean custom) {
+    }
+
+    /** The warm-up or the stretches. */
+    public record RoutineBlock(RoutinePlan plan, BlockStatus status) {
     }
 
     public record CardioBlock(boolean planned, CardioPlan plan, BlockStatus status) {
@@ -103,7 +121,8 @@ public final class SessionViews {
 
     public record SessionView(UUID id, LocalDate date, String dayName, UUID programDayId, TimeSlot timeSlot,
                               boolean finished, Instant startedAt, Instant finishedAt, Block leadWith,
-                              TogetherView together, MobilityBlock mobility, CardioBlock cardio,
+                              TogetherView together, Area area, RoutineBlock mobility, RoutineBlock stretching,
+                              CardioBlock cardio,
                               List<SessionExercise> exercises) {
     }
 

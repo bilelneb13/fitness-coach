@@ -15,6 +15,7 @@ import { ExercisePicker } from '../ExercisePicker'
 import { BlockRow } from './BlockRow'
 import { ExerciseRow } from './ExerciseRow'
 import { RestBar } from './RestBar'
+import { RoutineRow } from './RoutineRow'
 
 interface Props {
   id: string
@@ -83,9 +84,6 @@ export function SessionScreen({ id, onDone }: Props) {
   const doneCount = exercises.filter(isDone).length
   const missing = exercises.some((e) => !isDone(e))
 
-  const setBlock = (block: 'mobility' | 'cardio', status: BlockStatus) =>
-    run(() => training.setBlocks(session.id, { [block]: status }))
-
   const logSet = async (ex: SessionExercise, v: SetDetails) => {
     const now = Date.now()
     const s = await run(() => training.logSet(session.id, {
@@ -142,30 +140,12 @@ export function SessionScreen({ id, onDone }: Props) {
     }
   }
 
-  const { mobility, cardio } = session
-  const mobilityRow = (
-    <BlockRow title="Warm-up and mobility" summary={`${Math.round(mobility.plan.fullSeconds / 60)} min, ${mobility.plan.drills.length} drills`}
-      lead={session.leadWith === 'MOBILITY'} status={mobility.status}
-      fullLabel="All done" minimumLabel={`Short version, ${Math.round(mobility.plan.minimumSeconds / 60)} min`}
-      onSet={(s) => setBlock('mobility', s)}>
-      <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-        {mobility.plan.drills.map((d) => (
-          <li key={d.name} className="flex items-baseline justify-between gap-3">
-            <span>
-              <span className="block font-semibold">{d.name}</span>
-              <span className="block text-sm text-soft">{d.cue}{d.inMinimum ? '' : ' (full version)'}</span>
-            </span>
-            <span className="shrink-0 font-display text-lg font-semibold tabular-nums">{d.seconds} s</span>
-          </li>
-        ))}
-      </ul>
-    </BlockRow>
-  )
+  const { cardio } = session
   const cardioRow = cardio.planned && (
     <BlockRow title="Cardio finisher" summary={`${cardio.plan.fullMinutes} min`}
       lead={session.leadWith === 'CARDIO'} status={cardio.status}
       fullLabel={`Done, ${cardio.plan.fullMinutes} min`} minimumLabel={`Short, ${cardio.plan.minimumMinutes} min`}
-      onSet={(s) => setBlock('cardio', s)}>
+      onSet={(s: BlockStatus) => run(() => training.setBlocks(session.id, { cardio: s }))}>
       <p className="m-0">{cardio.plan.options.join(', ')}. {cardio.plan.guidance}</p>
     </BlockRow>
   )
@@ -215,7 +195,7 @@ export function SessionScreen({ id, onDone }: Props) {
           )}
 
           {session.leadWith === 'CARDIO' && cardioRow}
-          {mobilityRow}
+          <RoutineRow session={session} phase="BEFORE" lead={session.leadWith === 'MOBILITY'} run={run} />
           {exercises.map((ex, i) => (
             <ExerciseRow key={keyOf(ex)} ex={ex} number={i + 1} open={openKey === keyOf(ex)}
               onToggle={() => setOpenKey(openKey === keyOf(ex) ? null : keyOf(ex))}
@@ -230,6 +210,7 @@ export function SessionScreen({ id, onDone }: Props) {
           ))}
           <Button onClick={() => setAdding(true)}><Plus size={18} aria-hidden /> Add an exercise</Button>
           {session.leadWith !== 'CARDIO' && cardioRow}
+          <RoutineRow session={session} phase="AFTER" lead={!missing && !session.finished} run={run} />
 
           {error && <p role="alert" className="error m-0">{error}</p>}
 

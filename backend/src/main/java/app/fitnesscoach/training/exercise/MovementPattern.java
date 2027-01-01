@@ -22,7 +22,7 @@ public enum MovementPattern {
     CORE(Region.CORE),
     CARRY(Region.CORE);
 
-    /** The body region a pattern loads, used to pick the day's mobility warm-up. */
+    /** The body region a pattern loads, used to compare what a program day already trains. */
     public enum Region { PUSH, PULL, LOWER, CORE }
 
     private final Region region;

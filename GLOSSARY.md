@@ -24,6 +24,10 @@ The words the app, the code and our discussions use. Definitions only.
 
 **Drill**: one item in a Warm-up or Stretching block, with a duration or reps and a tick. Drills have no load and no bests.
 
+**Area**: what a Session trains (upper, lower, full body, chest, back, shoulders or arms). It follows from the exercises and decides the Warm-up and the Stretching; a person can pick another for one Session.
+
+**Routine**: a person's ordered list of Drills for one Area, before or after the workout. The app suggests one until the person changes it. Its first Drills are the short version.
+
 **Rest**: the time between two Sets. Each Planned Exercise has a target Rest, and each Set records the Rest actually taken before it. Drops have none.
 
 **Add-on Weight**: a small weight a Machine lets you add on top of its stack, such as 1.75 kg or 3.5 kg. It belongs to the Machine and counts in the load of the Set.

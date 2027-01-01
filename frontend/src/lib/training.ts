@@ -198,11 +198,38 @@ export interface SessionExercise {
   elsewhere: { date: string; machineName: string | null; sets: SetView[] } | null
 }
 
-export interface Drill {
+export type Phase = 'BEFORE' | 'AFTER'
+export type Area = 'UPPER' | 'LOWER' | 'FULL_BODY' | 'CHEST' | 'BACK' | 'SHOULDERS' | 'ARMS'
+
+/** A drill from the library, for choosing one. */
+export interface DrillInfo {
+  id: string
   name: string
-  seconds: number
+  phase: Phase
+  feel: string
+}
+
+/** A drill in today's routine. */
+export interface PlannedDrill {
+  id: string
+  name: string
   cue: string
+  steps: string[]
+  feel: string
+  /** Null when it is done for time. */
+  reps: number | null
+  /** One side. */
+  holdSeconds: number
+  perSide: boolean
+  /** The whole drill, both sides. */
+  seconds: number
   inMinimum: boolean
+  done: boolean
+}
+
+export interface RoutineBlock {
+  plan: { drills: PlannedDrill[]; fullSeconds: number; minimumSeconds: number; custom: boolean }
+  status: BlockStatus | null
 }
 
 export interface Session {
@@ -216,7 +243,9 @@ export interface Session {
   finishedAt: string | null
   leadWith: Block | null
   together: { id: string; partners: string[] } | null
-  mobility: { plan: { drills: Drill[]; fullSeconds: number; minimumSeconds: number }; status: BlockStatus | null }
+  area: Area
+  mobility: RoutineBlock
+  stretching: RoutineBlock
   cardio: {
     planned: boolean
     plan: { fullMinutes: number; minimumMinutes: number; options: string[]; guidance: string }
@@ -341,7 +370,7 @@ export const training = {
   discard: (id: string) => request<void>('DELETE', `/api/sessions/${id}`),
   setTimeSlot: (id: string, timeSlot: TimeSlot) => request<Session>('PUT', `/api/sessions/${id}/time-slot`, { timeSlot }),
   trainTogether: (id: string) => request<Session>('POST', `/api/sessions/${id}/together`),
-  setBlocks: (id: string, blocks: { mobility?: BlockStatus; cardio?: BlockStatus }) =>
+  setBlocks: (id: string, blocks: { mobility?: BlockStatus; stretching?: BlockStatus; cardio?: BlockStatus }) =>
     request<Session>('PUT', `/api/sessions/${id}/blocks`, blocks),
   logSet: (id: string, set: NewSet) =>
     request<Session>('POST', `/api/sessions/${id}/sets`, set),
@@ -350,6 +379,13 @@ export const training = {
   deleteSet: (id: string, setId: string) => request<Session>('DELETE', `/api/sessions/${id}/sets/${setId}`),
   slotSettings: (id: string, slotId: string, settings: SlotSettings) =>
     request<Session>('PUT', `/api/sessions/${id}/slots/${slotId}/settings`, settings),
+  setDrills: (id: string, phase: Phase, done: string[]) =>
+    request<Session>('PUT', `/api/sessions/${id}/drills`, { phase, done }),
+  setArea: (id: string, area: Area) => request<Session>('PUT', `/api/sessions/${id}/area`, { area }),
+  drills: () => request<DrillInfo[]>('GET', '/api/drills'),
+  saveRoutine: (area: Area, phase: Phase, drillIds: string[]) =>
+    request<unknown>('PUT', `/api/routines/${area}/${phase}`, { drillIds }),
+  resetRoutine: (area: Area, phase: Phase) => request<unknown>('DELETE', `/api/routines/${area}/${phase}`),
   chooseMachine: (id: string, exerciseId: string, machineId: string | null) =>
     request<Session>('PUT', `/api/sessions/${id}/exercises/${exerciseId}/machine`, { machineId }),
   machines: (exerciseId: string) => request<MachineChoice[]>('GET', `/api/exercises/${exerciseId}/machines`),

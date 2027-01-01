@@ -1,15 +1,22 @@
 package app.fitnesscoach.training.session;
 
+import app.fitnesscoach.training.routine.Area;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 /** One training session of one person: a program day done on a date, in a time slot. */
@@ -43,6 +50,20 @@ public class WorkoutSession {
     @Enumerated(EnumType.STRING)
     @Column(name = "mobility_status")
     private BlockStatus mobilityStatus;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "stretching_status")
+    private BlockStatus stretchingStatus;
+
+    /** The area picked for the warm-up and stretches, or null to follow the exercises. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "routine_area")
+    private Area routineArea;
+
+    @ElementCollection
+    @CollectionTable(name = "session_drills", joinColumns = @JoinColumn(name = "session_id"))
+    @Column(name = "drill_id", nullable = false)
+    private Set<String> drillsDone = new HashSet<>();
 
     @Column(name = "cardio_planned", nullable = false)
     private boolean cardioPlanned;
@@ -83,6 +104,9 @@ public class WorkoutSession {
     public void finish() {
         if (mobilityStatus == null) {
             mobilityStatus = BlockStatus.SKIPPED;
+        }
+        if (stretchingStatus == null) {
+            stretchingStatus = BlockStatus.SKIPPED;
         }
         if (cardioPlanned && cardioStatus == null) {
             cardioStatus = BlockStatus.SKIPPED;
@@ -132,6 +156,32 @@ public class WorkoutSession {
 
     public void setMobilityStatus(BlockStatus mobilityStatus) {
         this.mobilityStatus = mobilityStatus;
+    }
+
+    public BlockStatus getStretchingStatus() {
+        return stretchingStatus;
+    }
+
+    public void setStretchingStatus(BlockStatus stretchingStatus) {
+        this.stretchingStatus = stretchingStatus;
+    }
+
+    public Area getRoutineArea() {
+        return routineArea;
+    }
+
+    public void setRoutineArea(Area routineArea) {
+        this.routineArea = routineArea;
+    }
+
+    public Set<String> getDrillsDone() {
+        return drillsDone;
+    }
+
+    /** Replaces the ticks of one part of the workout: {@code ofPhase} are the drills that part can hold. */
+    public void setDrillsDone(Collection<String> ofPhase, Collection<String> done) {
+        drillsDone.removeAll(ofPhase);
+        drillsDone.addAll(done);
     }
 
     public boolean isCardioPlanned() {
