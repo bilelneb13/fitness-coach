@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { effortLabel, humanize, nextSetDefaults, nudge, parseNumber, targetText } from './format'
+import { effortLabel, muscleAndEquipment, humanize, nextSetDefaults, nudge, parseNumber, targetText } from './format'
 import type { Target } from './training'
 
 const target = (weightKg: number | null, reps: number[]): Target => ({ weightKg, reps, reason: 'ADD_REPS', advice: '' })
@@ -34,6 +34,11 @@ describe('helpers', () => {
     expect(nudge('', 2.5, 0)).toBe('2.5')
     expect(nudge('1', -2.5, 0)).toBe('0')
   })
+  it('names the muscle and the equipment', () => {
+    expect(muscleAndEquipment({ primaryMuscle: 'TRICEPS', equipment: 'EZ_BAR' })).toBe('Triceps, EZ bar')
+    expect(muscleAndEquipment({ primaryMuscle: 'CHEST', equipment: 'CABLE' })).toBe('Chest, cable')
+  })
+
   it('says how hard a set was', () => {
     expect([0, 2, 4].map(effortLabel)).toEqual(['To failure', '2 reps left', '3+ reps left'])
   })

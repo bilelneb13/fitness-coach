@@ -226,8 +226,14 @@ export function SessionScreen({ id, onDone }: Props) {
 
           {resting && <RestBar rest={rest} onTarget={setRestTarget} onStart={() => setRest({ ...rest, endedAt: Date.now() })} />}
           {adding && (
-            <ExercisePicker title="Add an exercise" onClose={() => setAdding(false)}
-              onPick={(e) => { setExtras((list) => [...list, e]); setOpenKey(`extra:${e.id}`); setAdding(false) }} />
+            <ExercisePicker inUse={exercises.map((e) => e.exercise.id)} inUseLabel="In this workout" onClose={() => setAdding(false)}
+              onPick={(e) => {
+                // Already here: open it instead of listing it twice.
+                const there = exercises.find((x) => x.exercise.id === e.id)
+                if (!there) setExtras((list) => [...list, e])
+                setOpenKey(there ? keyOf(there) : `extra:${e.id}`)
+                setAdding(false)
+              }} />
           )}
         </section>
       </MotionConfig>

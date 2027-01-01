@@ -7,14 +7,15 @@ import java.util.Set;
 
 /** Where it hurts, and which movement patterns and muscles load that area. */
 public enum BodyArea {
-    NECK("Neck", Set.of(MovementPattern.VERTICAL_PUSH, MovementPattern.CARRY), Set.of()),
+    NECK("Neck", Set.of(MovementPattern.VERTICAL_PUSH, MovementPattern.CARRY, MovementPattern.SHRUG),
+            Set.of()),
     SHOULDER("Shoulder", Set.of(MovementPattern.VERTICAL_PUSH, MovementPattern.HORIZONTAL_PUSH,
             MovementPattern.CHEST_FLY, MovementPattern.LATERAL_RAISE, MovementPattern.VERTICAL_PULL),
             Set.of(Muscle.FRONT_DELTS, Muscle.SIDE_DELTS, Muscle.REAR_DELTS)),
     ELBOW("Elbow", Set.of(MovementPattern.ELBOW_EXTENSION, MovementPattern.ELBOW_FLEXION),
             Set.of(Muscle.BICEPS, Muscle.TRICEPS, Muscle.FOREARMS)),
     WRIST("Wrist or hand", Set.of(MovementPattern.ELBOW_FLEXION, MovementPattern.HORIZONTAL_PUSH,
-            MovementPattern.CARRY), Set.of(Muscle.FOREARMS)),
+            MovementPattern.CARRY, MovementPattern.WRIST), Set.of(Muscle.FOREARMS)),
     UPPER_BACK("Upper back", Set.of(MovementPattern.HORIZONTAL_PULL, MovementPattern.VERTICAL_PULL),
             Set.of(Muscle.UPPER_BACK, Muscle.LATS)),
     LOWER_BACK("Lower back", Set.of(MovementPattern.HINGE, MovementPattern.SQUAT, MovementPattern.CARRY),

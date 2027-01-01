@@ -68,11 +68,18 @@ public class ExerciseLibrary {
                 .filter(e -> e.pattern() == current.pattern() || e.primaryMuscle() == current.primaryMuscle())
                 .sorted(Comparator
                         .comparingInt((Exercise e) -> group(current, e))
-                        .thenComparingInt(e -> -sharedWords(current.name(), e.name()))
+                        .thenComparingInt(e -> -closeness(current, e))
                         .thenComparing(e -> e.equipment() == current.equipment())
                         .thenComparing(e -> e.compound() != current.compound()))
                 .limit(MAX_ALTERNATIVES)
                 .toList();
+    }
+
+    /** Shared words, plus one for the same part of the muscle and one for being a common exercise. */
+    private static int closeness(Exercise current, Exercise e) {
+        return sharedWords(current.name(), e.name())
+                + (current.part() != null && current.part() == e.part() ? 1 : 0)
+                + (ExerciseCatalog.everyday(e.id()) ? 1 : 0);
     }
 
     private static final Set<String> GENERIC_WORDS = Set.of("barbell", "dumbbell", "machine", "cable", "smith", "press",

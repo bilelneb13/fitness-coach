@@ -3,7 +3,7 @@ import { ExercisePhoto } from '../../../components/ExercisePhoto'
 import { Button } from '../../../components/ui/Button'
 import { Chip } from '../../../components/ui/Chip'
 import { Sheet } from '../../../components/ui/Sheet'
-import { humanize, muscleLabel } from '../../../lib/format'
+import { muscleAndEquipment } from '../../../lib/format'
 import { training, type Exercise, type SessionExercise } from '../../../lib/training'
 import { ExercisePicker } from '../ExercisePicker'
 
@@ -31,7 +31,10 @@ export function ChangeExerciseSheet({ ex, exclude, onClose, onPick }: Props) {
   }, [ex.exercise.id, excluded])
 
   if (browsing) {
-    return <ExercisePicker title="Change exercise" onClose={() => setBrowsing(false)} onPick={(e) => onPick(e.id, permanent)} />
+    return (
+      <ExercisePicker title="Change exercise" change startMuscle={ex.exercise.primaryMuscle} inUse={exclude} inUseLabel="In this workout"
+        onClose={onClose} onBack={() => setBrowsing(false)} onPick={(e) => onPick(e.id, permanent)} />
+    )
   }
 
   return (
@@ -49,7 +52,7 @@ export function ChangeExerciseSheet({ ex, exclude, onClose, onPick }: Props) {
               <ExercisePhoto exercise={o} className="h-14 w-18 shrink-0 rounded-xl" />
               <span>
                 <span className="block text-[17px] font-semibold leading-tight">{o.name}</span>
-                <span className="block text-sm text-soft">{muscleLabel[o.primaryMuscle]}, {humanize(o.equipment).toLowerCase()}</span>
+                <span className="block text-sm text-soft">{muscleAndEquipment(o)}</span>
               </span>
             </button>
           </li>
@@ -57,7 +60,7 @@ export function ChangeExerciseSheet({ ex, exclude, onClose, onPick }: Props) {
         {options?.length === 0 && <li className="p-3.5 text-soft">Nothing close in the library.</li>}
         {!options && <li className="p-3.5 text-soft">{failed ? 'Could not load suggestions.' : 'Loading…'}</li>}
       </ul>
-      <Button onClick={() => setBrowsing(true)}>Search all exercises</Button>
+      <Button onClick={() => setBrowsing(true)}>Browse all exercises</Button>
     </Sheet>
   )
 }
