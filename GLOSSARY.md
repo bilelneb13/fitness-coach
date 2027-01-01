@@ -18,7 +18,15 @@ The words the app, the code and our discussions use. Definitions only.
 
 **Change Exercise**: replace a Planned Exercise with another that works the same muscle, either "Just today" (this Session) or "Always in my program". _Avoid_: "Swap" on screen.
 
-**Warm-up**: the mobility block that opens a Session.
+**Warm-up**: the block of mobility drills that opens a Session, chosen for the area trained (upper, lower, chest and so on). Distinct from a Warm-up set, which is a light Set of an Exercise.
+
+**Stretching**: the block of held stretches that closes a Session, chosen for the same area.
+
+**Drill**: one item in a Warm-up or Stretching block, with a duration or reps and a tick. Drills have no load and no bests.
+
+**Rest**: the time between two Sets, set per Planned Exercise. Drops have none.
+
+**Training Conditions**: the time of day of a Session and how long ago the person last ate, such as "Morning, fasted". Used to compare Sessions done in similar conditions.
 
 **Cardio Finisher**: the short cardio block that closes some Sessions.
 
