@@ -18,6 +18,11 @@ public record Exercise(
         boolean custom,
         List<String> aliases) {
 
+    /** Measured in seconds, so its rep range in a program is a range of seconds. */
+    public boolean timed() {
+        return "plank".equals(id);
+    }
+
     public boolean works(Muscle muscle) {
         return primaryMuscle == muscle || secondaryMuscles.contains(muscle);
     }

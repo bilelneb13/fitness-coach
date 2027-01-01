@@ -50,7 +50,7 @@ public final class SlotInsight {
         Map<String, List<StrengthTrend.LiftSet>> byLift = new HashMap<>();
         for (StrengthTrend.LiftSet s : sets) {
             if (byId.containsKey(s.sessionId())) {
-                byLift.computeIfAbsent(s.exerciseId(), k -> new ArrayList<>()).add(s);
+                byLift.computeIfAbsent(s.key(), k -> new ArrayList<>()).add(s);
             }
         }
         Map<UUID, List<Double>> ratios = new HashMap<>();

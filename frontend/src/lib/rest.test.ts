@@ -9,10 +9,10 @@ describe('restTaken', () => {
     expect(restTaken(resting({ endedAt: 1_125_000 }), 1_170_000, 8)).toEqual({ restSeconds: 125, restEstimated: false })
   })
   it('leaves out the time of the set itself when nobody tapped', () => {
-    expect(restTaken(resting(), 1_152_000, 8)).toEqual({ restSeconds: 120, restEstimated: true })
+    expect(restTaken(resting(), 1_152_000, 32)).toEqual({ restSeconds: 120, restEstimated: true })
   })
   it('never goes below zero', () => {
-    expect(restTaken(resting(), 1_010_000, 20).restSeconds).toBe(0)
+    expect(restTaken(resting(), 1_010_000, 80).restSeconds).toBe(0)
   })
   it('is unknown before the first set and after a long gap', () => {
     expect(restTaken(null, 0, 8).restSeconds).toBeNull()

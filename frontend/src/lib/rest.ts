@@ -6,8 +6,6 @@ export const REST_STEP = 15
 export const DEFAULT_REST = 120
 /** Longer gaps are not rest (a break, or a forgotten session), and are not recorded. */
 const LONGEST_REST = 3600
-/** Rough time one rep takes, used only when nobody tapped "Start next set". */
-const SECONDS_PER_REP = 4
 
 export interface RestClock {
   sessionId: string
@@ -34,12 +32,12 @@ export function snapRest(seconds: number): number {
   return Math.min(REST_MAX, Math.max(REST_MIN, Math.round(seconds / REST_STEP) * REST_STEP))
 }
 
-/** The rest taken before a set that is being logged now. */
-export function restTaken(rest: RestClock | null, now: number, reps: number):
+/** The rest taken before a set that is being logged now, and that took about `workSeconds` to do. */
+export function restTaken(rest: RestClock | null, now: number, workSeconds: number):
 { restSeconds: number | null; restEstimated: boolean } {
   if (!rest) return { restSeconds: null, restEstimated: false }
   const estimated = rest.endedAt == null
-  const end = rest.endedAt ?? now - reps * SECONDS_PER_REP * 1000
+  const end = rest.endedAt ?? now - workSeconds * 1000
   const seconds = Math.max(0, Math.round((end - rest.startedAt) / 1000))
   if (seconds > LONGEST_REST) return { restSeconds: null, restEstimated: false }
   return { restSeconds: seconds, restEstimated: estimated }

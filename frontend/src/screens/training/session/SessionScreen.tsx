@@ -6,8 +6,10 @@ import { Chip } from '../../../components/ui/Chip'
 import { dayLabel } from '../../../lib/dates'
 import { slotLabel } from '../../../lib/format'
 import { clock, DEFAULT_REST, loadRest, restTaken, saveRest, type RestClock } from '../../../lib/rest'
+import { setsDone, workSeconds } from '../../../lib/sets'
 import {
-  training, type BlockStatus, type Exercise, type Session, type SessionExercise, type SlotSettings, type TimeSlot,
+  training, type BlockStatus, type Exercise, type Machine, type Session, type SessionExercise, type SetDetails,
+  type SlotSettings, type TimeSlot,
 } from '../../../lib/training'
 import { ExercisePicker } from '../ExercisePicker'
 import { BlockRow } from './BlockRow'
@@ -20,13 +22,13 @@ interface Props {
 }
 
 const keyOf = (e: SessionExercise) => e.slotId ?? `extra:${e.exercise.id}`
-const isDone = (e: SessionExercise) => e.logged.length >= e.sets
+const isDone = (e: SessionExercise) => setsDone(e) >= e.sets
 
 /** An exercise added on the spot. The server only knows it once its first set is logged. */
-const pending = (e: Exercise): SessionExercise => ({
+const pending = (e: Exercise, machine: Machine | null): SessionExercise => ({
   slotId: null, exercise: e, plannedExercise: null, swapped: false, sets: 3, repMin: 8, repMax: 12,
-  restSeconds: null, weightStepKg: 2.5, target: { weightKg: null, reps: [8, 8, 8], reason: 'FIRST_TIME', advice: '' },
-  lastTime: null, slotLastTime: null, logged: [],
+  restSeconds: null, weightStepKg: machine?.stepKg ?? 2.5, target: { weightKg: null, reps: [8, 8, 8], reason: 'FIRST_TIME', advice: '' },
+  lastTime: null, slotLastTime: null, logged: [], timed: e.id === 'plank', machine, elsewhere: null,
 })
 
 export function SessionScreen({ id, onDone }: Props) {
@@ -34,6 +36,7 @@ export function SessionScreen({ id, onDone }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [adding, setAdding] = useState(false)
   const [extras, setExtras] = useState<Exercise[]>([])
+  const [extraMachines, setExtraMachines] = useState<Record<string, Machine | null>>({})
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [choosingSlot, setChoosingSlot] = useState(false)
   const [asked, setAsked] = useState<'finish' | 'discard' | null>(null)
@@ -69,23 +72,27 @@ export function SessionScreen({ id, onDone }: Props) {
   if (!session) return error ? <p className="error">{error}</p> : <p className="muted">Loading…</p>
 
   const known = new Set(session.exercises.filter((e) => !e.slotId).map((e) => e.exercise.id))
-  const exercises = [...session.exercises, ...extras.filter((e) => !known.has(e.id)).map(pending)]
+  const exercises = [...session.exercises, ...extras.filter((e) => !known.has(e.id)).map((e) => pending(e, extraMachines[e.id] ?? null))]
   const doneCount = exercises.filter(isDone).length
   const missing = exercises.some((e) => !isDone(e))
 
   const setBlock = (block: 'mobility' | 'cardio', status: BlockStatus) =>
     run(() => training.setBlocks(session.id, { [block]: status }))
 
-  const logSet = async (ex: SessionExercise, v: { weightKg: number; reps: number; rir: number | null }) => {
+  const logSet = async (ex: SessionExercise, v: SetDetails) => {
     const now = Date.now()
     const s = await run(() => training.logSet(session.id, {
-      slotId: ex.slotId, exerciseId: ex.exercise.id, ...v, ...restTaken(rest, now, v.reps),
+      slotId: ex.slotId, exerciseId: ex.exercise.id, ...v, ...restTaken(rest, now, workSeconds(v)),
     }))
     if (!s || s.finished) return
-    setRest({ sessionId: s.id, startedAt: now, endedAt: null, target: ex.restSeconds ?? DEFAULT_REST, exerciseKey: keyOf(ex) })
+    const warmUp = v.type === 'WARM_UP'
+    const target = ex.restSeconds ?? DEFAULT_REST
+    // A warm-up needs less rest, and changing that one is not kept for the exercise.
+    setRest({ sessionId: s.id, startedAt: now, endedAt: null, target: warmUp ? Math.min(60, target) : target, exerciseKey: warmUp ? '' : keyOf(ex) })
+    if (warmUp) return
     // On to the next exercise once the planned sets are in. Extra sets are still possible: tap it again.
     const after = s.exercises.find((e) => keyOf(e) === keyOf(ex))
-    if (after && after.logged.length === after.sets) {
+    if (after && setsDone(after) === after.sets) {
       const at = s.exercises.indexOf(after)
       const next = [...s.exercises.slice(at + 1), ...s.exercises.slice(0, at)].find((e) => !isDone(e))
       if (next) setOpenKey(keyOf(next))
@@ -94,6 +101,12 @@ export function SessionScreen({ id, onDone }: Props) {
 
   const saveSettings = (ex: SessionExercise, settings: SlotSettings) => {
     if (ex.slotId) run(() => training.slotSettings(session.id, ex.slotId!, settings))
+  }
+
+  const chooseMachine = async (ex: SessionExercise, m: Machine | null) => {
+    if (!await run(() => training.chooseMachine(session.id, ex.exercise.id, m?.id ?? null))) return false
+    setExtraMachines((old) => ({ ...old, [ex.exercise.id]: m }))
+    return true
   }
 
   const setRestTarget = (seconds: number) => {
@@ -204,6 +217,7 @@ export function SessionScreen({ id, onDone }: Props) {
               onUpdate={async (setId, v) => (await run(() => training.updateSet(session.id, setId, v))) != null}
               onDelete={async (setId) => (await run(() => training.deleteSet(session.id, setId))) != null}
               onChange={async (e, permanent) => (await run(() => training.swap(session.id, ex.slotId!, e, permanent))) != null}
+              onMachine={(m) => chooseMachine(ex, m)}
               onSettings={(s) => saveSettings(ex, s)}
               onError={setError} />
           ))}
