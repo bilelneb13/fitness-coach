@@ -42,6 +42,10 @@ The words the app, the code and our discussions use. Definitions only.
 
 **Comparison**: an Exercise today next to an earlier Session on the same Machine, in similar Training Conditions when there is one. It covers strength, total reps, total weight, Rest and time. Better in any one, without a clear drop in strength, is progress.
 
+**Setup**: the questions a person answers once, when they first open the app: goal, Experience, days a week, usual training time and program. Every question can be skipped.
+
+**Experience**: how long a person has trained with weights: new, some or experienced. It only decides which program is recommended.
+
 **Cardio Finisher**: the short cardio block that closes some Sessions.
 
 **Exercise Version**: one way to do an Exercise, such as barbell, dumbbell, machine, cable or one-arm chest press. Each version has its own history.

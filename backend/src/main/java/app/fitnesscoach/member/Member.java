@@ -109,6 +109,18 @@ public class Member {
     @Column(name = "evening_push_at", nullable = false)
     private LocalTime eveningPushAt = LocalTime.of(20, 0);
 
+    // First-run setup
+
+    @Enumerated(EnumType.STRING)
+    private Experience experience;
+
+    /** How many days a week they want to train. */
+    @Column(name = "training_days")
+    private Integer trainingDays;
+
+    @Column(name = "setup_done_at")
+    private Instant setupDoneAt;
+
     protected Member() {
     }
 
@@ -157,6 +169,36 @@ public class Member {
             this.goalStartedOn = localToday();
         }
         this.goal = goal;
+    }
+
+    public Experience getExperience() {
+        return experience;
+    }
+
+    public void setExperience(Experience experience) {
+        this.experience = experience;
+    }
+
+    public Integer getTrainingDays() {
+        return trainingDays;
+    }
+
+    public void setTrainingDays(Integer trainingDays) {
+        this.trainingDays = trainingDays;
+    }
+
+    public void setDefaultTimeSlot(TimeSlot defaultTimeSlot) {
+        this.defaultTimeSlot = defaultTimeSlot;
+    }
+
+    public boolean isSetupDone() {
+        return setupDoneAt != null;
+    }
+
+    public void finishSetup() {
+        if (setupDoneAt == null) {
+            setupDoneAt = Instant.now();
+        }
     }
 
     public boolean isNotificationsOn() {

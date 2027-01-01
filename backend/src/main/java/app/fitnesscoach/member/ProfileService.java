@@ -3,6 +3,7 @@ package app.fitnesscoach.member;
 import app.fitnesscoach.common.BadRequestException;
 import app.fitnesscoach.common.NotFoundException;
 import app.fitnesscoach.member.ProfileController.ProfileUpdate;
+import app.fitnesscoach.member.SetupController.SetupAnswers;
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -40,6 +41,33 @@ public class ProfileService {
         m.setCoachTone(update.coachTone());
         m.getSharing().setWeight(update.sharing().weight());
         m.getSharing().setMeasurements(update.sharing().measurements());
+        m.setExperience(update.experience());
+        m.setTrainingDays(update.trainingDays());
+        return m;
+    }
+
+    @Transactional
+    public Member answerSetup(UUID memberId, SetupAnswers answers) {
+        Member m = get(memberId);
+        if (answers.goal() != null) {
+            m.setGoal(answers.goal());
+        }
+        if (answers.experience() != null) {
+            m.setExperience(answers.experience());
+        }
+        if (answers.trainingDays() != null) {
+            m.setTrainingDays(answers.trainingDays());
+        }
+        if (answers.defaultTimeSlot() != null) {
+            m.setDefaultTimeSlot(answers.defaultTimeSlot());
+        }
+        return m;
+    }
+
+    @Transactional
+    public Member finishSetup(UUID memberId) {
+        Member m = get(memberId);
+        m.finishSetup();
         return m;
     }
 }

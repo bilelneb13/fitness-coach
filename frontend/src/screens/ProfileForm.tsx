@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { api, type CoachTone, type Goal, type Profile, type Sex } from '../lib/api'
-import { goalLabel, toneLabel } from './labels'
+import { api, type CoachTone, type Experience, type Goal, type Profile, type Sex } from '../lib/api'
+import { experienceLabel, goalLabel, toneLabel } from './labels'
 
 export function ProfileForm({ me, onSaved }: { me: Profile; onSaved: (p: Profile) => void }) {
   const [form, setForm] = useState(me)
@@ -12,7 +12,7 @@ export function ProfileForm({ me, onSaved }: { me: Profile; onSaved: (p: Profile
     e.preventDefault()
     setMessage(null)
     try {
-      const { id: _id, email: _email, ...update } = form
+      const { id: _id, email: _email, setupDone: _done, ...update } = form
       onSaved(await api.updateProfile(update))
       setMessage('Saved')
     } catch (err) {
@@ -35,6 +35,22 @@ export function ProfileForm({ me, onSaved }: { me: Profile; onSaved: (p: Profile
           ))}
         </select>
       </label>
+      <div className="row">
+        <label>
+          Gym experience
+          <select value={form.experience ?? ''} onChange={(e) => set('experience', (e.target.value || null) as Experience | null)}>
+            <option value="">Not set</option>
+            {Object.entries(experienceLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        </label>
+        <label>
+          Training days a week
+          <select value={form.trainingDays ?? ''} onChange={(e) => set('trainingDays', e.target.value ? Number(e.target.value) : null)}>
+            <option value="">Not set</option>
+            {[1, 2, 3, 4, 5, 6, 7].map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
+      </div>
       <div className="row">
         <label>
           Sex (for energy estimates)

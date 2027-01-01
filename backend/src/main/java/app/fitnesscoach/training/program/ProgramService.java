@@ -18,6 +18,7 @@ import app.fitnesscoach.training.program.ProgramViews.ProgramView;
 import app.fitnesscoach.training.program.ProgramViews.SlotInput;
 import app.fitnesscoach.training.program.ProgramViews.SlotView;
 import app.fitnesscoach.training.program.ProgramViews.TemplateDayView;
+import app.fitnesscoach.training.program.ProgramViews.RecommendationView;
 import app.fitnesscoach.training.program.ProgramViews.TemplateView;
 import app.fitnesscoach.training.exercise.ExerciseCatalog;
 import app.fitnesscoach.training.proposal.ProgramAnalyzer;
@@ -55,9 +56,16 @@ public class ProgramService {
         return ProgramTemplates.all().stream()
                 .map(t -> new TemplateView(t.key(), t.name(), t.description(), t.daysPerWeek(),
                         t.days().stream().map(d -> new TemplateDayView(d.name(), d.cardioFinisher(),
-                                d.slots().stream().map(s -> ExerciseCatalog.get(s.exerciseId()).name()).toList()))
+                                d.slots().stream().map(s -> ExerciseCatalog.get(s.exerciseId())).toList()))
                                 .toList()))
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public RecommendationView recommendation(UUID memberId) {
+        Member me = members.get(memberId);
+        ProgramTemplates.Recommendation r = ProgramTemplates.recommend(me.getExperience(), me.getTrainingDays());
+        return new RecommendationView(r.templateKey(), r.reason());
     }
 
     @Transactional(readOnly = true)

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, ApiError, type Profile } from './lib/api'
 import { AuthScreen } from './screens/AuthScreen'
 import { HomeScreen } from './screens/HomeScreen'
+import { SetupScreen } from './screens/setup/SetupScreen'
 
 export function App() {
   const [me, setMe] = useState<Profile | null>(null)
@@ -30,5 +31,6 @@ export function App() {
   if (loading) return <main className="center">Loading…</main>
   if (error) return <main className="center error">{error}</main>
   if (!me) return <AuthScreen onSignedIn={setMe} />
+  if (!me.setupDone) return <SetupScreen me={me} onDone={setMe} />
   return <HomeScreen me={me} onProfileChange={setMe} onLogout={logout} />
 }

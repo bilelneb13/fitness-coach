@@ -1,8 +1,11 @@
 // Thin client for the backend. The session lives in an HttpOnly cookie; for every
 // state-changing request we echo the XSRF-TOKEN cookie back in the X-XSRF-TOKEN header.
 
+import type { TimeSlot } from './training'
+
 export type Goal = 'FAT_LOSS' | 'RECOMP' | 'MUSCLE_GAIN' | 'MAINTENANCE'
 export type CoachTone = 'SUPPORTIVE' | 'DIRECT' | 'TOUGH_LOVE'
+export type Experience = 'NEW' | 'SOME' | 'EXPERIENCED'
 export type Sex = 'FEMALE' | 'MALE'
 
 export interface Profile {
@@ -16,6 +19,17 @@ export interface Profile {
   timezone: string
   coachTone: CoachTone
   sharing: { weight: boolean; measurements: boolean }
+  experience: Experience | null
+  /** Days a week they want to train. */
+  trainingDays: number | null
+  setupDone: boolean
+}
+
+export interface SetupAnswers {
+  goal?: Goal
+  experience?: Experience
+  trainingDays?: number
+  defaultTimeSlot?: TimeSlot
 }
 
 export interface MemberSummary {
@@ -98,7 +112,10 @@ export const api = {
   logout: () => request<void>('POST', '/api/auth/logout'),
   household: () => request<Household>('GET', '/api/household'),
   newInviteCode: () => request<Household>('POST', '/api/household/invite-code'),
-  updateProfile: (p: Omit<Profile, 'id' | 'email'>) => request<Profile>('PUT', '/api/profile', p),
+  updateProfile: (p: Omit<Profile, 'id' | 'email' | 'setupDone'>) => request<Profile>('PUT', '/api/profile', p),
+  /** Answers to the first-run questions. What is left out stays as it is. */
+  answerSetup: (a: SetupAnswers) => request<Profile>('PUT', '/api/setup', a),
+  finishSetup: () => request<Profile>('POST', '/api/setup/done'),
   logBody: (date: string, entry: Omit<BodyEntry, 'date'>) => request<BodyEntry>('PUT', `/api/body-entries/${date}`, entry),
   deleteBody: (date: string) => request<void>('DELETE', `/api/body-entries/${date}`),
   bodyEntries: (memberId: string, from: string, to: string) =>
