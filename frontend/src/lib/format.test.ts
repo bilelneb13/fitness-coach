@@ -35,7 +35,7 @@ describe('helpers', () => {
     expect(nudge('1', -2.5, 0)).toBe('0')
   })
   it('says how hard a set was', () => {
-    expect([0, 2, 4].map(effortLabel)).toEqual(['To failure', '2 left', '3+ left'])
+    expect([0, 2, 4].map(effortLabel)).toEqual(['To failure', '2 reps left', '3+ reps left'])
   })
   it('humanizes enums', () => {
     expect(humanize('HORIZONTAL_PUSH')).toBe('Horizontal push')

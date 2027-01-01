@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ExercisePhoto } from '../../../components/ExercisePhoto'
 import { Button } from '../../../components/ui/Button'
 import { Chip } from '../../../components/ui/Chip'
 import { Sheet } from '../../../components/ui/Sheet'
@@ -44,9 +45,12 @@ export function ChangeExerciseSheet({ ex, exclude, onClose, onPick }: Props) {
         {(options ?? []).map((o, i) => (
           <li key={o.id} className={i ? 'border-0 border-t border-rule' : ''}>
             <button type="button" onClick={() => onPick(o.id, permanent)}
-              className="flex min-h-14 w-full items-center justify-between gap-3 border-0 bg-transparent px-3.5 py-2 text-left">
-              <span className="text-[17px] font-semibold">{o.name}</span>
-              <span className="shrink-0 text-sm text-soft">{muscleLabel[o.primaryMuscle]}, {humanize(o.equipment).toLowerCase()}</span>
+              className="flex w-full items-center gap-3 border-0 bg-transparent p-2 text-left">
+              <ExercisePhoto exercise={o} className="h-14 w-18 shrink-0 rounded-xl" />
+              <span>
+                <span className="block text-[17px] font-semibold leading-tight">{o.name}</span>
+                <span className="block text-sm text-soft">{muscleLabel[o.primaryMuscle]}, {humanize(o.equipment).toLowerCase()}</span>
+              </span>
             </button>
           </li>
         ))}

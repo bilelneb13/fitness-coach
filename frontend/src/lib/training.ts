@@ -16,6 +16,8 @@ export interface Exercise {
   equipment: string
   compound: boolean
   custom: boolean
+  /** True when the app has photos of it. */
+  photo: boolean
   aliases: string[]
 }
 

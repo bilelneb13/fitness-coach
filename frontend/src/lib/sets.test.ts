@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addonsFor, draftFor, nextDrop, platesText, setNotes, setText, toDetails, toggleAddon, typeWeight, weightParts, workSeconds,
+  addonsFor, draftFor, guideText, nextDrop, optionsText, platesText, setNotes, setText, toDetails, toggleAddon, typeWeight, weightParts, workSeconds,
 } from './sets'
 import type { SessionExercise, SetView } from './training'
 
@@ -82,6 +82,22 @@ describe('reading a set', () => {
     expect(workSeconds(set())).toBe(32)
     expect(workSeconds(set({ sides: 'ONE_SIDE', pauseSeconds: 1 }))).toBe(80)
     expect(workSeconds(set({ holdSeconds: 30 }))).toBe(30)
+  })
+})
+
+describe('short texts on the workout screen', () => {
+  it('only names options that were changed', () => {
+    const d = draftFor(exercise(), null)
+    expect(optionsText(d)).toBe('')
+    expect(optionsText({ ...d, type: 'DROP', rir: 1, pause: 2 })).toBe('Drop set, 1 rep left, 2 s pause')
+  })
+  it('shows the same set of last time, or another machine as a guide', () => {
+    const sets = [set({ reps: 10 }), set({ reps: 9 })]
+    const last = { date: '2026-12-29', exerciseName: '', sets }
+    expect(guideText(exercise({ lastTime: last }))).toBe('Last time 65 × 10')
+    expect(guideText(exercise({ lastTime: last, logged: [set(), set(), set()] }))).toBe('Last time 65 × 9')
+    expect(guideText(exercise({ elsewhere: { date: '2026-12-29', machineName: 'Cybex', sets } }))).toBe('On the Cybex 65 × 10')
+    expect(guideText(exercise())).toBeNull()
   })
 })
 
