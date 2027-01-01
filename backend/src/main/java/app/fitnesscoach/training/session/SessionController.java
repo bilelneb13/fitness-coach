@@ -1,7 +1,9 @@
 package app.fitnesscoach.training.session;
 
 import app.fitnesscoach.auth.CurrentMember;
+import app.fitnesscoach.training.session.SessionViews.AreaRequest;
 import app.fitnesscoach.training.session.SessionViews.BlocksRequest;
+import app.fitnesscoach.training.session.SessionViews.DrillsRequest;
 import app.fitnesscoach.training.session.SessionViews.MachineChoiceRequest;
 import app.fitnesscoach.training.session.SessionViews.SessionSummary;
 import app.fitnesscoach.training.session.SessionViews.SessionView;
@@ -80,6 +82,16 @@ public class SessionController {
     @PutMapping("/{id}/blocks")
     public SessionView blocks(CurrentMember me, @PathVariable UUID id, @RequestBody BlocksRequest body) {
         return service.updateBlocks(me.id(), id, body);
+    }
+
+    @PutMapping("/{id}/drills")
+    public SessionView drills(CurrentMember me, @PathVariable UUID id, @Valid @RequestBody DrillsRequest body) {
+        return service.updateDrills(me.id(), id, body);
+    }
+
+    @PutMapping("/{id}/area")
+    public SessionView area(CurrentMember me, @PathVariable UUID id, @RequestBody AreaRequest body) {
+        return service.setRoutineArea(me.id(), id, body.area());
     }
 
     @PostMapping("/{id}/sets")

@@ -1,9 +1,11 @@
 package app.fitnesscoach.training;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -268,6 +270,47 @@ class TrainingApiTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.leadWith").value("CARDIO"))
                 .andExpect(jsonPath("$.cardio.planned").value(true))
                 .andExpect(jsonPath("$.timeSlot").value("FASTED_MORNING"));
+    }
+
+    @Test
+    void drillsAreTickedAndRoutinesAreChangedPerArea() throws Exception {
+        String program = adoptUpperLower(partner);
+        String upperA = JsonPath.read(program, "$.days[0].id");
+        String first = start(partner, upperA, null);
+        String s = JsonPath.read(first, "$.id");
+        assertThat((String) JsonPath.read(first, "$.area")).isEqualTo("UPPER");
+        assertThat((Boolean) JsonPath.read(first, "$.stretching.plan.custom")).isFalse();
+
+        putJson(partner, "/api/sessions/" + s + "/drills", "{\"phase\":\"BEFORE\",\"done\":[\"arm-circles\"]}")
+                .andExpect(jsonPath("$.mobility.plan.drills[0].done").value(true))
+                .andExpect(jsonPath("$.mobility.plan.drills[1].done").value(false))
+                .andExpect(jsonPath("$.mobility.status").doesNotExist());
+        putJson(partner, "/api/sessions/" + s + "/drills",
+                "{\"phase\":\"BEFORE\",\"done\":[\"arm-circles\",\"cat-cow\",\"easy-push-ups\"]}")
+                .andExpect(jsonPath("$.mobility.status").value("MINIMUM"));
+
+        // A changed routine is kept for the area, in the order given, and can be reset.
+        putJson(partner, "/api/routines/UPPER/AFTER", "{\"drillIds\":[\"childs-pose\",\"neck-stretch\"]}")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.custom").value(true));
+        putJson(partner, "/api/routines/UPPER/AFTER", "{\"drillIds\":[\"neck-stretch\",\"childs-pose\"]}")
+                .andExpect(jsonPath("$.drills[0].id").value("neck-stretch"));
+        putJson(partner, "/api/sessions/" + s + "/drills",
+                "{\"phase\":\"AFTER\",\"done\":[\"childs-pose\",\"neck-stretch\"]}")
+                .andExpect(jsonPath("$.stretching.plan.drills", hasSize(2)))
+                .andExpect(jsonPath("$.stretching.status").value("DONE"))
+                .andExpect(jsonPath("$.mobility.status").value("MINIMUM"));
+        putJson(partner, "/api/routines/UPPER/AFTER", "{\"drillIds\":[\"arm-circles\"]}")
+                .andExpect(status().isBadRequest()); // a moving drill is not a stretch
+
+        putJson(partner, "/api/sessions/" + s + "/area", "{\"area\":\"BACK\"}")
+                .andExpect(jsonPath("$.area").value("BACK"))
+                .andExpect(jsonPath("$.mobility.plan.drills[0].id").value("cat-cow"));
+        putJson(partner, "/api/sessions/" + s + "/area", "{\"area\":null}")
+                .andExpect(jsonPath("$.area").value("UPPER"));
+
+        mvc.perform(delete("/api/routines/UPPER/AFTER").session(partner.http()).with(csrf()))
+                .andExpect(jsonPath("$.custom").value(false)).andExpect(jsonPath("$.drills", hasSize(5)));
+        mvc.perform(delete("/api/sessions/" + s).session(partner.http()).with(csrf())).andExpect(status().isNoContent());
     }
 
     @Test

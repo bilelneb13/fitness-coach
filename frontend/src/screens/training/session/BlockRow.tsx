@@ -15,7 +15,7 @@ interface Props {
   children: ReactNode
 }
 
-/** The warm-up or the cardio finisher: one row that opens to show what to do. */
+/** The cardio finisher: one row that opens to show what to do. */
 export function BlockRow({ title, summary, lead, status, fullLabel, minimumLabel, onSet, children }: Props) {
   const [open, setOpen] = useState(lead && !status)
   const set = (s: BlockStatus) => {

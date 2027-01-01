@@ -7,7 +7,7 @@ import app.fitnesscoach.member.Member;
 import app.fitnesscoach.training.TrainingMembers;
 import app.fitnesscoach.training.exercise.Exercise;
 import app.fitnesscoach.training.exercise.ExerciseLibrary;
-import app.fitnesscoach.training.exercise.MovementPattern.Region;
+import app.fitnesscoach.training.exercise.Muscle;
 import app.fitnesscoach.training.exercise.Equipment;
 import app.fitnesscoach.training.machine.Machine;
 import app.fitnesscoach.training.machine.MachineService;
@@ -15,13 +15,22 @@ import app.fitnesscoach.training.program.Program;
 import app.fitnesscoach.training.program.ProgramDay;
 import app.fitnesscoach.training.program.ProgramRepository;
 import app.fitnesscoach.training.program.ProgramSlot;
+import app.fitnesscoach.training.routine.Area;
+import app.fitnesscoach.training.routine.Drill;
+import app.fitnesscoach.training.routine.DrillCatalog;
+import app.fitnesscoach.training.routine.Phase;
+import app.fitnesscoach.training.routine.RoutineService;
+import app.fitnesscoach.training.routine.RoutineService.RoutineView;
 import app.fitnesscoach.training.session.DoubleProgression.LoggedSet;
 import app.fitnesscoach.training.session.SessionViews.BlocksRequest;
 import app.fitnesscoach.training.session.SessionViews.CardioBlock;
+import app.fitnesscoach.training.session.SessionViews.DrillsRequest;
 import app.fitnesscoach.training.session.SessionViews.ElsewhereView;
 import app.fitnesscoach.training.session.SessionViews.HistoryEntry;
 import app.fitnesscoach.training.session.SessionViews.LastTime;
-import app.fitnesscoach.training.session.SessionViews.MobilityBlock;
+import app.fitnesscoach.training.session.SessionViews.PlannedDrill;
+import app.fitnesscoach.training.session.SessionViews.RoutineBlock;
+import app.fitnesscoach.training.session.SessionViews.RoutinePlan;
 import app.fitnesscoach.training.session.SessionViews.SessionExercise;
 import app.fitnesscoach.training.session.SessionViews.SessionSummary;
 import app.fitnesscoach.training.session.SessionViews.SessionView;
@@ -38,13 +47,11 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -65,11 +72,12 @@ public class SessionService {
     private final TrainingMembers members;
     private final SessionMachineRepository sessionMachines;
     private final MachineService machines;
+    private final RoutineService routines;
 
     public SessionService(WorkoutSessionRepository sessions, SetLogRepository sets, SessionSwapRepository swaps,
                           TogetherSessionRepository togethers, ProgramRepository programs, ExerciseLibrary library,
                           TrainingMembers members, SessionMachineRepository sessionMachines,
-                          MachineService machines) {
+                          MachineService machines, RoutineService routines) {
         this.sessions = sessions;
         this.sets = sets;
         this.swaps = swaps;
@@ -79,6 +87,7 @@ public class SessionService {
         this.members = members;
         this.sessionMachines = sessionMachines;
         this.machines = machines;
+        this.routines = routines;
     }
 
     // ---- Starting and finishing ----
@@ -129,6 +138,7 @@ public class SessionService {
             // The warm-up is shared, so if a partner already did it, it is done for you too.
             group.stream().map(WorkoutSession::getMobilityStatus).filter(Objects::nonNull).findFirst()
                     .ifPresent(session::setMobilityStatus);
+            group.forEach(s -> session.setDrillsDone(List.of(), s.getDrillsDone()));
         }
         return view(me, sessions.save(session));
     }
@@ -182,11 +192,51 @@ public class SessionService {
             if (request.mobility() != null) {
                 s.setMobilityStatus(request.mobility());
             }
+            if (request.stretching() != null) {
+                s.setStretchingStatus(request.stretching());
+            }
             if (request.cardio() != null) {
                 s.setCardioPlanned(true);
                 s.setCardioStatus(request.cardio());
             }
         }
+        return view(me, session);
+    }
+
+    /**
+     * Ticks drills off. Every drill of the routine makes it done, and as many as the short version has makes it
+     * the short version, whichever drills they are.
+     */
+    @Transactional
+    public SessionView updateDrills(UUID memberId, UUID sessionId, DrillsRequest request) {
+        Member me = members.get(memberId);
+        WorkoutSession session = owned(memberId, sessionId);
+        Phase phase = request.phase();
+        List<String> ofPhase = DrillCatalog.all().stream().filter(d -> d.phase() == phase).map(Drill::id).toList();
+        List<String> planned = routines.get(memberId, areaOf(me, session), phase).drills().stream().map(Drill::id).toList();
+        List<String> done = planned.stream().filter(request.done()::contains).toList();
+        BlockStatus status = done.size() == planned.size() ? BlockStatus.DONE
+                : done.size() >= phase.shortCount() ? BlockStatus.MINIMUM : null;
+        List<WorkoutSession> targets = session.getTogetherId() == null
+                ? List.of(session)
+                : sessions.findByTogetherId(session.getTogetherId());
+        for (WorkoutSession s : targets) {
+            s.setDrillsDone(ofPhase, done);
+            if (phase == Phase.BEFORE) {
+                s.setMobilityStatus(status);
+            } else {
+                s.setStretchingStatus(status);
+            }
+        }
+        return view(me, session);
+    }
+
+    /** Uses the warm-up and stretches of another area in this session. Null follows the exercises again. */
+    @Transactional
+    public SessionView setRoutineArea(UUID memberId, UUID sessionId, Area area) {
+        Member me = members.get(memberId);
+        WorkoutSession session = owned(memberId, sessionId);
+        session.setRoutineArea(area);
         return view(me, session);
     }
 
@@ -439,7 +489,6 @@ public class SessionService {
         swaps.findBySessionId(session.getId()).forEach(s -> swapped.put(s.getSlotId(), s.getExerciseId()));
 
         List<SessionExercise> exercises = new ArrayList<>();
-        Set<Region> regions = EnumSet.noneOf(Region.class);
         Optional<ProgramDay> day = dayOf(session);
         for (ProgramSlot slot : day.map(ProgramDay::getSlots).orElse(List.of())) {
             Exercise planned = exercise.apply(slot.getExerciseId());
@@ -448,7 +497,6 @@ public class SessionService {
             if (done == null) {
                 continue;
             }
-            regions.add(done.pattern().region());
             List<SetView> slotSets = logged.stream()
                     .filter(l -> slot.getId().equals(l.getSlotId()))
                     .map(SessionService::setView).toList();
@@ -472,7 +520,6 @@ public class SessionService {
         extras.forEach((id, list) -> {
             Exercise e = exercise.apply(id);
             if (e != null) {
-                regions.add(e.pattern().region());
                 UUID machineId = machineFor(me.getId(), session.getId(), id);
                 Machine machine = machineId == null ? null : machines.get(household, machineId);
                 BigDecimal step = machine != null && machine.getStepKg() != null ? machine.getStepKg()
@@ -494,23 +541,56 @@ public class SessionService {
             for (WorkoutSession other : sessions.findByTogetherId(session.getTogetherId())) {
                 if (!other.getId().equals(session.getId())) {
                     partners.add(members.get(other.getMemberId()).getDisplayName());
-                    dayOf(other).ifPresent(d -> d.getSlots().forEach(s -> {
-                        Exercise e = exercise.apply(s.getExerciseId());
-                        if (e != null) {
-                            regions.add(e.pattern().region());
-                        }
-                    }));
                 }
             }
             together = new TogetherView(session.getTogetherId(), partners);
         }
 
+        Area area = areaOf(me, session);
         return new SessionView(session.getId(), session.getDate(), session.getDayName(), session.getProgramDayId(),
                 session.getTimeSlot(), session.isFinished(), session.getStartedAt(), session.getFinishedAt(),
-                session.getLeadWith(), together,
-                new MobilityBlock(WarmupPlanner.mobility(regions), session.getMobilityStatus()),
-                new CardioBlock(session.isCardioPlanned(), WarmupPlanner.cardio(), session.getCardioStatus()),
+                session.getLeadWith(), together, area,
+                new RoutineBlock(routinePlan(session, area, Phase.BEFORE), session.getMobilityStatus()),
+                new RoutineBlock(routinePlan(session, area, Phase.AFTER), session.getStretchingStatus()),
+                new CardioBlock(session.isCardioPlanned(), CardioPlanner.cardio(), session.getCardioStatus()),
                 exercises);
+    }
+
+    /** The area picked for this session, or the one its exercises train. Together, both workouts count. */
+    private Area areaOf(Member me, WorkoutSession session) {
+        if (session.getRoutineArea() != null) {
+            return session.getRoutineArea();
+        }
+        List<WorkoutSession> group = session.getTogetherId() == null
+                ? List.of(session)
+                : sessions.findByTogetherId(session.getTogetherId());
+        List<Muscle> trained = new ArrayList<>();
+        for (WorkoutSession s : group) {
+            Map<UUID, String> swapped = new LinkedHashMap<>();
+            swaps.findBySessionId(s.getId()).forEach(w -> swapped.put(w.getSlotId(), w.getExerciseId()));
+            List<String> ids = new ArrayList<>();
+            dayOf(s).ifPresent(d -> d.getSlots()
+                    .forEach(slot -> ids.add(swapped.getOrDefault(slot.getId(), slot.getExerciseId()))));
+            sets.findBySessionIdOrderByLoggedAt(s.getId()).stream().filter(l -> l.getSlotId() == null)
+                    .map(SetLog::getExerciseId).distinct().forEach(ids::add);
+            ids.forEach(id -> library.find(me.getHousehold().getId(), id).map(Exercise::primaryMuscle).ifPresent(trained::add));
+        }
+        return Area.of(trained);
+    }
+
+    private RoutinePlan routinePlan(WorkoutSession session, Area area, Phase phase) {
+        RoutineView routine = routines.get(session.getMemberId(), area, phase);
+        BlockStatus status = phase == Phase.BEFORE ? session.getMobilityStatus() : session.getStretchingStatus();
+        List<PlannedDrill> drills = new ArrayList<>();
+        for (Drill d : routine.drills()) {
+            boolean inShort = drills.size() < phase.shortCount();
+            // Sessions from before drills could be ticked only know that the whole block was done.
+            boolean done = status == BlockStatus.DONE || session.getDrillsDone().contains(d.id());
+            drills.add(new PlannedDrill(d.id(), d.name(), d.cue(), d.steps(), d.feel(), d.reps(), d.seconds(),
+                    d.perSide(), d.totalSeconds(), inShort, done));
+        }
+        return new RoutinePlan(drills, drills.stream().mapToInt(PlannedDrill::seconds).sum(),
+                drills.stream().filter(PlannedDrill::inMinimum).mapToInt(PlannedDrill::seconds).sum(), routine.custom());
     }
 
     private LastTime slotLastTime(UUID memberId, UUID slotId, UUID excludeSession,
