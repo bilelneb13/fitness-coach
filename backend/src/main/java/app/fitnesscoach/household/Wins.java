@@ -43,9 +43,10 @@ public final class Wins {
      */
     public static List<Win> bests(List<StrengthTrend.LiftSet> sets, LocalDate from, Function<String, String> names) {
         Map<String, List<StrengthTrend.LiftSet>> byLift = new HashMap<>();
-        sets.forEach(s -> byLift.computeIfAbsent(s.exerciseId(), k -> new ArrayList<>()).add(s));
+        sets.forEach(s -> byLift.computeIfAbsent(s.key(), k -> new ArrayList<>()).add(s));
         List<Win> out = new ArrayList<>();
-        byLift.forEach((lift, liftSets) -> {
+        byLift.forEach((key, liftSets) -> {
+            String lift = liftSets.getFirst().exerciseId();
             BigDecimal best = null;
             for (StrengthTrend.Point p : StrengthTrend.sessionBests(liftSets)) {
                 if (best != null && p.e1rmKg().compareTo(best) > 0 && !p.date().isBefore(from)) {

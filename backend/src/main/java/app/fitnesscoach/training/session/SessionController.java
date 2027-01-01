@@ -2,10 +2,10 @@ package app.fitnesscoach.training.session;
 
 import app.fitnesscoach.auth.CurrentMember;
 import app.fitnesscoach.training.session.SessionViews.BlocksRequest;
+import app.fitnesscoach.training.session.SessionViews.MachineChoiceRequest;
 import app.fitnesscoach.training.session.SessionViews.SessionSummary;
 import app.fitnesscoach.training.session.SessionViews.SessionView;
 import app.fitnesscoach.training.session.SessionViews.SetRequest;
-import app.fitnesscoach.training.session.SessionViews.SetUpdate;
 import app.fitnesscoach.training.session.SessionViews.SlotRequest;
 import app.fitnesscoach.training.session.SessionViews.SlotSettingsRequest;
 import app.fitnesscoach.training.session.SessionViews.StartRequest;
@@ -89,7 +89,7 @@ public class SessionController {
 
     @PutMapping("/{id}/sets/{setId}")
     public SessionView updateSet(CurrentMember me, @PathVariable UUID id, @PathVariable UUID setId,
-                                 @Valid @RequestBody SetUpdate body) {
+                                 @Valid @RequestBody SetDetails body) {
         return service.updateSet(me.id(), id, setId, body);
     }
 
@@ -102,6 +102,12 @@ public class SessionController {
     public SessionView slotSettings(CurrentMember me, @PathVariable UUID id, @PathVariable UUID slotId,
                                     @Valid @RequestBody SlotSettingsRequest body) {
         return service.updateSlotSettings(me.id(), id, slotId, body);
+    }
+
+    @PutMapping("/{id}/exercises/{exerciseId}/machine")
+    public SessionView machine(CurrentMember me, @PathVariable UUID id, @PathVariable String exerciseId,
+                               @RequestBody MachineChoiceRequest body) {
+        return service.chooseMachine(me.id(), id, exerciseId, body.machineId());
     }
 
     @PostMapping("/{id}/swaps")

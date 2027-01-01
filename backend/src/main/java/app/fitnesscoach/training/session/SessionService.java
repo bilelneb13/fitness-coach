@@ -8,6 +8,9 @@ import app.fitnesscoach.training.TrainingMembers;
 import app.fitnesscoach.training.exercise.Exercise;
 import app.fitnesscoach.training.exercise.ExerciseLibrary;
 import app.fitnesscoach.training.exercise.MovementPattern.Region;
+import app.fitnesscoach.training.exercise.Equipment;
+import app.fitnesscoach.training.machine.Machine;
+import app.fitnesscoach.training.machine.MachineService;
 import app.fitnesscoach.training.program.Program;
 import app.fitnesscoach.training.program.ProgramDay;
 import app.fitnesscoach.training.program.ProgramRepository;
@@ -15,6 +18,7 @@ import app.fitnesscoach.training.program.ProgramSlot;
 import app.fitnesscoach.training.session.DoubleProgression.LoggedSet;
 import app.fitnesscoach.training.session.SessionViews.BlocksRequest;
 import app.fitnesscoach.training.session.SessionViews.CardioBlock;
+import app.fitnesscoach.training.session.SessionViews.ElsewhereView;
 import app.fitnesscoach.training.session.SessionViews.HistoryEntry;
 import app.fitnesscoach.training.session.SessionViews.LastTime;
 import app.fitnesscoach.training.session.SessionViews.MobilityBlock;
@@ -22,7 +26,6 @@ import app.fitnesscoach.training.session.SessionViews.SessionExercise;
 import app.fitnesscoach.training.session.SessionViews.SessionSummary;
 import app.fitnesscoach.training.session.SessionViews.SessionView;
 import app.fitnesscoach.training.session.SessionViews.SetRequest;
-import app.fitnesscoach.training.session.SessionViews.SetUpdate;
 import app.fitnesscoach.training.session.SessionViews.SetView;
 import app.fitnesscoach.training.session.SessionViews.SlotSettingsRequest;
 import app.fitnesscoach.training.session.SessionViews.StartRequest;
@@ -34,6 +37,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -59,10 +63,13 @@ public class SessionService {
     private final ProgramRepository programs;
     private final ExerciseLibrary library;
     private final TrainingMembers members;
+    private final SessionMachineRepository sessionMachines;
+    private final MachineService machines;
 
     public SessionService(WorkoutSessionRepository sessions, SetLogRepository sets, SessionSwapRepository swaps,
                           TogetherSessionRepository togethers, ProgramRepository programs, ExerciseLibrary library,
-                          TrainingMembers members) {
+                          TrainingMembers members, SessionMachineRepository sessionMachines,
+                          MachineService machines) {
         this.sessions = sessions;
         this.sets = sets;
         this.swaps = swaps;
@@ -70,6 +77,8 @@ public class SessionService {
         this.programs = programs;
         this.library = library;
         this.members = members;
+        this.sessionMachines = sessionMachines;
+        this.machines = machines;
     }
 
     // ---- Starting and finishing ----
@@ -187,7 +196,8 @@ public class SessionService {
     public SessionView logSet(UUID memberId, UUID sessionId, SetRequest request) {
         Member me = members.get(memberId);
         WorkoutSession session = owned(memberId, sessionId);
-        library.requireKnown(me.getHousehold().getId(), request.exerciseId());
+        SetDetails details = request.details();
+        check(me, request.exerciseId(), details);
         if (request.slotId() != null) {
             slotOf(session, request.slotId());
         }
@@ -196,17 +206,18 @@ public class SessionService {
                 : sets.findBySessionIdAndExerciseIdOrderBySetNumber(sessionId, request.exerciseId()).stream()
                         .filter(l -> l.getSlotId() == null).toList();
         int number = existing.stream().mapToInt(SetLog::getSetNumber).max().orElse(0) + 1;
-        sets.save(new SetLog(sessionId, request.slotId(), request.exerciseId(), number, request.weightKg(),
-                request.reps(), request.rir(), request.restSeconds(), Boolean.TRUE.equals(request.restEstimated())));
+        sets.save(new SetLog(sessionId, request.slotId(), request.exerciseId(), number,
+                machineFor(memberId, sessionId, request.exerciseId()), details, request.restSeconds(), Boolean.TRUE.equals(request.restEstimated())));
         return view(me, session);
     }
 
     @Transactional
-    public SessionView updateSet(UUID memberId, UUID sessionId, UUID setId, SetUpdate update) {
+    public SessionView updateSet(UUID memberId, UUID sessionId, UUID setId, SetDetails update) {
         Member me = members.get(memberId);
         WorkoutSession session = owned(memberId, sessionId);
         SetLog log = ownedSet(sessionId, setId);
-        log.update(update.weightKg(), update.reps(), update.rir());
+        check(me, log.getExerciseId(), update);
+        log.update(update);
         return view(me, session);
     }
 
@@ -244,7 +255,10 @@ public class SessionService {
         return view(me, session);
     }
 
-    /** Keeps the rest time and weight step chosen during a session in the program, so they are there next time. */
+    /**
+     * Keeps the rest time and weight step chosen during a session, so they are there next time. The step belongs to
+     * the machine when one is chosen, and to the program otherwise.
+     */
     @Transactional
     public SessionView updateSlotSettings(UUID memberId, UUID sessionId, UUID slotId, SlotSettingsRequest request) {
         Member me = members.get(memberId);
@@ -254,10 +268,49 @@ public class SessionService {
             slot.setRestSeconds(request.restSeconds());
         }
         if (request.weightStepKg() != null) {
-            slot.setWeightStepKg(request.weightStepKg());
+            String exerciseId = swaps.findBySessionIdAndSlotId(sessionId, slotId).map(SessionSwap::getExerciseId)
+                    .orElse(slot.getExerciseId());
+            UUID machineId = machineFor(memberId, sessionId, exerciseId);
+            if (machineId != null) {
+                machines.get(me.getHousehold().getId(), machineId).setStepKg(request.weightStepKg());
+            } else {
+                slot.setWeightStepKg(request.weightStepKg());
+            }
         }
         slot.getDay().getProgram().touch();
         return view(me, session);
+    }
+
+    /** Chooses the machine for an exercise in this session. Sets already logged keep the machine they were done on. */
+    @Transactional
+    public SessionView chooseMachine(UUID memberId, UUID sessionId, String exerciseId, UUID machineId) {
+        Member me = members.get(memberId);
+        WorkoutSession session = owned(memberId, sessionId);
+        library.requireKnown(me.getHousehold().getId(), exerciseId);
+        if (machineId != null
+                && !machines.get(me.getHousehold().getId(), machineId).getExerciseId().equals(exerciseId)) {
+            throw new BadRequestException("That machine is for another exercise");
+        }
+        sessionMachines.findBySessionIdAndExerciseId(sessionId, exerciseId).ifPresentOrElse(
+                m -> m.setMachineId(machineId),
+                () -> sessionMachines.save(new SessionMachine(sessionId, exerciseId, machineId)));
+        return view(me, session);
+    }
+
+    private void check(Member me, String exerciseId, SetDetails details) {
+        UUID household = me.getHousehold().getId();
+        library.requireKnown(household, exerciseId);
+        details.check(library.get(household, exerciseId).equipment() == Equipment.BODYWEIGHT);
+    }
+
+    /** The machine in use for an exercise: the one chosen in this session, else the one used last. Null if unknown. */
+    private UUID machineFor(UUID memberId, UUID sessionId, String exerciseId) {
+        Optional<SessionMachine> chosen = sessionMachines.findBySessionIdAndExerciseId(sessionId, exerciseId);
+        if (chosen.isPresent()) {
+            return chosen.get().getMachineId();
+        }
+        return sets.newestSets(memberId, exerciseId, PageRequest.of(0, 1)).stream()
+                .map(SetLog::getMachineId).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     // ---- Reading ----
@@ -283,7 +336,7 @@ public class SessionService {
     }
 
     public SessionSummary summary(WorkoutSession s) {
-        int count = sets.findBySessionIdOrderByLoggedAt(s.getId()).size();
+        int count = (int) sets.findBySessionIdOrderByLoggedAt(s.getId()).stream().filter(SetLog::isWorking).count();
         return new SessionSummary(s.getId(), s.getDate(), s.getDayName(), s.getTimeSlot(), s.isFinished(), count,
                 s.getMobilityStatus(), s.isCardioPlanned(), s.getCardioStatus(), s.getTogetherId() != null);
     }
@@ -296,7 +349,7 @@ public class SessionService {
         return sets.sessionsWithExercise(memberId, exerciseId, PageRequest.of(0, MAX_HISTORY)).stream()
                 .map(s -> {
                     List<SetLog> logs = sets.findBySessionIdAndExerciseIdOrderBySetNumber(s.getId(), exerciseId);
-                    BigDecimal best = logs.stream()
+                    BigDecimal best = logs.stream().filter(l -> l.isWorking() && l.getHoldSeconds() == null)
                             .map(l -> estimatedOneRepMax(l.getWeightKg(), l.getReps()))
                             .max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
                     return new HistoryEntry(s.getDate(), s.getDayName(), logs.stream().map(SessionService::setView).toList(),
@@ -317,14 +370,60 @@ public class SessionService {
                 RoundingMode.HALF_UP))).setScale(1, RoundingMode.HALF_UP);
     }
 
-    /** The last finished session in which this member did the exercise, with its sets. */
-    public Optional<LastTime> lastTime(UUID memberId, String exerciseId, String exerciseName, UUID excludeSession) {
-        return sets.sessionsWithExercise(memberId, exerciseId, PageRequest.of(0, 2)).stream()
+    /**
+     * The working sets of the last finished session in which this member did the exercise on this machine (null when
+     * no machine is noted).
+     */
+    private Optional<LastTime> lastTime(UUID memberId, String exerciseId, String exerciseName, UUID machineId,
+                                        UUID excludeSession) {
+        UUID machine = Objects.requireNonNullElse(machineId, SetLogRepository.NO_MACHINE);
+        return sets.sessionsOnMachine(memberId, exerciseId, machine, SetLogRepository.NO_MACHINE, PageRequest.of(0, 2))
+                .stream()
                 .filter(s -> !s.getId().equals(excludeSession))
                 .findFirst()
                 .map(s -> new LastTime(s.getDate(), exerciseName,
                         sets.findBySessionIdAndExerciseIdOrderBySetNumber(s.getId(), exerciseId).stream()
+                                .filter(l -> l.isWorking() && Objects.equals(l.getMachineId(), machineId))
                                 .map(SessionService::setView).toList()));
+    }
+
+    /** The last session on another machine, shown as a guide when this one has no history yet. */
+    private ElsewhereView elsewhere(Member me, String exerciseId, UUID excludeSession) {
+        List<SetLog> newest = sets.newestSets(me.getId(), exerciseId, PageRequest.of(0, 30)).stream()
+                .filter(l -> l.isWorking() && !l.getSessionId().equals(excludeSession)).toList();
+        if (newest.isEmpty()) {
+            return null;
+        }
+        SetLog last = newest.getFirst();
+        List<SetView> same = newest.stream()
+                .filter(l -> l.getSessionId().equals(last.getSessionId())
+                        && Objects.equals(l.getMachineId(), last.getMachineId()))
+                .sorted(Comparator.comparing(SetLog::getSetNumber)).map(SessionService::setView).toList();
+        String name = last.getMachineId() == null ? null
+                : machines.get(me.getHousehold().getId(), last.getMachineId()).getBrand();
+        return new ElsewhereView(sessions.findById(last.getSessionId()).orElseThrow().getDate(), name, same);
+    }
+
+    private static DoubleProgression.Target target(Exercise e, int sets, int min, int max, BigDecimal step,
+                                                   Optional<LastTime> last) {
+        List<LoggedSet> done = progressionSets(e, last);
+        return e.timed() ? DoubleProgression.nextHold(sets, min, max, step, done)
+                : DoubleProgression.next(sets, min, max, step, done);
+    }
+
+    /** What double progression builds on: reps, or seconds for exercises that are timed. */
+    private static List<LoggedSet> progressionSets(Exercise e, Optional<LastTime> last) {
+        return last.map(l -> l.sets().stream()
+                        .filter(s -> e.timed() || s.holdSeconds() == null)
+                        .map(s -> new LoggedSet(s.weightKg(),
+                                e.timed() && s.holdSeconds() != null ? s.holdSeconds() : weakerSide(s)))
+                        .toList())
+                .orElse(List.of());
+    }
+
+    /** When the sides differ, the weaker one decides when to go heavier. */
+    private static int weakerSide(SetView s) {
+        return s.otherSideReps() == null ? s.reps() : Math.min(s.reps(), s.otherSideReps());
     }
 
     // ---- Building the view ----
@@ -353,15 +452,18 @@ public class SessionService {
             List<SetView> slotSets = logged.stream()
                     .filter(l -> slot.getId().equals(l.getSlotId()))
                     .map(SessionService::setView).toList();
-            Optional<LastTime> last = lastTime(me.getId(), done.id(), done.name(), session.getId());
+            UUID machineId = machineFor(me.getId(), session.getId(), done.id());
+            Machine machine = machineId == null ? null : machines.get(household, machineId);
+            Optional<LastTime> last = lastTime(me.getId(), done.id(), done.name(), machineId, session.getId());
             LastTime slotLast = last.isPresent() ? null : slotLastTime(me.getId(), slot.getId(), session.getId(), exercise);
-            BigDecimal step = slot.getWeightStepKg() != null ? slot.getWeightStepKg() : done.equipment().defaultStepKg();
-            DoubleProgression.Target target = DoubleProgression.next(slot.getSets(), slot.getRepMin(), slot.getRepMax(),
-                    step, last.map(l -> l.sets().stream().map(s -> new LoggedSet(s.weightKg(), s.reps())).toList())
-                            .orElse(List.of()));
+            BigDecimal step = machine != null && machine.getStepKg() != null ? machine.getStepKg()
+                    : slot.getWeightStepKg() != null ? slot.getWeightStepKg() : done.equipment().defaultStepKg();
+            DoubleProgression.Target target = target(done, slot.getSets(), slot.getRepMin(), slot.getRepMax(), step, last);
             exercises.add(new SessionExercise(slot.getId(), done, planned, !doneId.equals(slot.getExerciseId()),
                     slot.getSets(), slot.getRepMin(), slot.getRepMax(), slot.getRestSeconds(), step, target,
-                    last.orElse(null), slotLast, slotSets));
+                    last.orElse(null), slotLast, slotSets, done.timed(),
+                    machine == null ? null : machines.view(me.getId(), machine),
+                    last.isPresent() ? null : elsewhere(me, done.id(), session.getId())));
         }
         // Exercises added on the spot, outside the program.
         Map<String, List<SetView>> extras = new LinkedHashMap<>();
@@ -371,12 +473,18 @@ public class SessionService {
             Exercise e = exercise.apply(id);
             if (e != null) {
                 regions.add(e.pattern().region());
-                Optional<LastTime> last = lastTime(me.getId(), id, e.name(), session.getId());
-                DoubleProgression.Target target = DoubleProgression.next(3, 8, 12, e.equipment().defaultStepKg(),
-                        last.map(l -> l.sets().stream().map(s -> new LoggedSet(s.weightKg(), s.reps())).toList())
-                                .orElse(List.of()));
-                exercises.add(new SessionExercise(null, e, null, false, 3, 8, 12, null,
-                        e.equipment().defaultStepKg(), target, last.orElse(null), null, list));
+                UUID machineId = machineFor(me.getId(), session.getId(), id);
+                Machine machine = machineId == null ? null : machines.get(household, machineId);
+                BigDecimal step = machine != null && machine.getStepKg() != null ? machine.getStepKg()
+                        : e.equipment().defaultStepKg();
+                Optional<LastTime> last = lastTime(me.getId(), id, e.name(), machineId, session.getId());
+                int min = e.timed() ? 20 : 8;
+                int max = e.timed() ? 60 : 12;
+                DoubleProgression.Target target = target(e, 3, min, max, step, last);
+                exercises.add(new SessionExercise(null, e, null, false, 3, min, max, null,
+                        step, target, last.orElse(null), null, list, e.timed(),
+                        machine == null ? null : machines.view(me.getId(), machine),
+                        last.isPresent() ? null : elsewhere(me, id, session.getId())));
             }
         });
 
@@ -446,7 +554,9 @@ public class SessionService {
 
     private static SetView setView(SetLog l) {
         return new SetView(l.getId(), l.getSetNumber(), l.getWeightKg().stripTrailingZeros(), l.getReps(), l.getRir(),
-                l.getRestSeconds(), l.isRestEstimated());
+                l.getRestSeconds(), l.isRestEstimated(), l.getType(), l.getSides(), l.getMachineId(),
+                l.getAddonKg().stripTrailingZeros(), l.getOtherSideReps(), l.getPauseSeconds(), l.getHoldSeconds(),
+                List.copyOf(l.getDrops()));
     }
 
     /** The person's usual slot, or a guess from the clock. */

@@ -104,12 +104,61 @@ export interface Proposal {
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED'
 }
 
-export interface SetView {
-  id: string
-  setNumber: number
+export type SetType = 'NORMAL' | 'WARM_UP' | 'DROP'
+export type Sides = 'BOTH' | 'ONE_SIDE' | 'ALTERNATING'
+export type Loading = 'PLATE_LOADED' | 'CABLE_STACK' | 'WEIGHT_STACK'
+
+/** One lighter stage of a drop set. */
+export interface Drop {
   weightKg: number
+  addonKg: number
+  reps: number
+}
+
+/** What was done in one set. The weight is the whole load, add-on weight included. */
+export interface SetDetails {
+  weightKg: number
+  addonKg: number
   reps: number
   rir: number | null
+  type: SetType
+  sides: Sides
+  otherSideReps: number | null
+  pauseSeconds: number | null
+  /** A timed hold; reps is 1. */
+  holdSeconds: number | null
+  drops: Drop[]
+}
+
+export interface Machine {
+  id: string
+  exerciseId: string
+  brand: string
+  loading: Loading
+  stepKg: number | null
+  addonsKg: number[]
+  seatNote: string | null
+}
+
+export interface MachineInput {
+  brand: string
+  loading: Loading
+  stepKg: number | null
+  addonsKg: number[]
+  seatNote: string
+}
+
+export interface MachineChoice {
+  machine: Machine
+  bestKg: number | null
+  bestReps: number | null
+  lastUsed: string | null
+}
+
+export interface SetView extends SetDetails {
+  id: string
+  setNumber: number
+  machineId: string | null
   /** Seconds rested before this set; null when unknown. */
   restSeconds: number | null
   restEstimated: boolean
@@ -142,6 +191,11 @@ export interface SessionExercise {
   lastTime: LastTime | null
   slotLastTime: LastTime | null
   logged: SetView[]
+  /** Measured in seconds: target reps are seconds. */
+  timed: boolean
+  machine: Machine | null
+  /** The last session on another machine, a guide only. */
+  elsewhere: { date: string; machineName: string | null; sets: SetView[] } | null
 }
 
 export interface Drill {
@@ -244,12 +298,9 @@ export interface SlotSettings {
   weightStepKg?: number
 }
 
-export interface NewSet {
+export interface NewSet extends SetDetails {
   slotId: string | null
   exerciseId: string
-  weightKg: number
-  reps: number
-  rir: number | null
   restSeconds: number | null
   restEstimated: boolean
 }
@@ -294,11 +345,17 @@ export const training = {
     request<Session>('PUT', `/api/sessions/${id}/blocks`, blocks),
   logSet: (id: string, set: NewSet) =>
     request<Session>('POST', `/api/sessions/${id}/sets`, set),
-  updateSet: (id: string, setId: string, set: { weightKg: number; reps: number; rir: number | null }) =>
+  updateSet: (id: string, setId: string, set: SetDetails) =>
     request<Session>('PUT', `/api/sessions/${id}/sets/${setId}`, set),
   deleteSet: (id: string, setId: string) => request<Session>('DELETE', `/api/sessions/${id}/sets/${setId}`),
   slotSettings: (id: string, slotId: string, settings: SlotSettings) =>
     request<Session>('PUT', `/api/sessions/${id}/slots/${slotId}/settings`, settings),
+  chooseMachine: (id: string, exerciseId: string, machineId: string | null) =>
+    request<Session>('PUT', `/api/sessions/${id}/exercises/${exerciseId}/machine`, { machineId }),
+  machines: (exerciseId: string) => request<MachineChoice[]>('GET', `/api/exercises/${exerciseId}/machines`),
+  addMachine: (exerciseId: string, m: MachineInput) =>
+    request<Machine>('POST', `/api/exercises/${exerciseId}/machines`, m),
+  updateMachine: (id: string, m: MachineInput) => request<Machine>('PUT', `/api/machines/${id}`, m),
   swap: (id: string, slotId: string, exerciseId: string, permanent: boolean) =>
     request<Session>('POST', `/api/sessions/${id}/swaps`, { slotId, exerciseId, permanent }),
 

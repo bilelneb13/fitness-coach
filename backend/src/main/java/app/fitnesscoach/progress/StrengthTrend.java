@@ -26,8 +26,22 @@ public final class StrengthTrend {
 
     public enum Direction { UP, HOLDING, DOWN, UNKNOWN }
 
-    /** One logged set with its session's date. */
-    public record LiftSet(LocalDate date, UUID sessionId, String exerciseId, BigDecimal weightKg, int reps) {
+    /**
+     * One logged set with its session's date.
+     *
+     * @param variant what makes it comparable: the machine, and whether one side works at a time
+     */
+    public record LiftSet(LocalDate date, UUID sessionId, String exerciseId, String variant, BigDecimal weightKg,
+                          int reps) {
+
+        public LiftSet(LocalDate date, UUID sessionId, String exerciseId, BigDecimal weightKg, int reps) {
+            this(date, sessionId, exerciseId, "", weightKg, reps);
+        }
+
+        /** Only sets with the same key can be compared. */
+        public String key() {
+            return exerciseId + "|" + variant;
+        }
     }
 
     public record Point(LocalDate date, BigDecimal e1rmKg) {
@@ -56,9 +70,13 @@ public final class StrengthTrend {
         return out;
     }
 
-    /** @param referenceKg the owner's best before a break, or null */
+    /**
+     * Follows the lift as it was last done: the same number on another machine is not the same load.
+     *
+     * @param referenceKg the owner's best before a break, or null
+     */
     public static Lift compute(String exerciseId, List<LiftSet> sets, LocalDate asOf, BigDecimal referenceKg) {
-        List<Point> points = sessionBests(sets.stream().filter(s -> s.exerciseId().equals(exerciseId)).toList());
+        List<Point> points = sessionBests(sameVersion(sets, exerciseId));
         BigDecimal best = points.stream().map(Point::e1rmKg).max(BigDecimal::compareTo).orElse(null);
         LocalDate from = asOf.minusDays(WINDOW_DAYS - 1);
         List<Point> window = points.stream().filter(p -> !p.date().isBefore(from) && !p.date().isAfter(asOf)).toList();
@@ -79,5 +97,11 @@ public final class StrengthTrend {
         }
         boolean back = referenceKg != null && recent != null && recent.compareTo(referenceKg) >= 0;
         return new Lift(exerciseId, points, best, recent, changePct, direction, referenceKg, back);
+    }
+
+    private static List<LiftSet> sameVersion(List<LiftSet> sets, String exerciseId) {
+        List<LiftSet> lift = sets.stream().filter(s -> s.exerciseId().equals(exerciseId)).toList();
+        String latest = lift.stream().max(Comparator.comparing(LiftSet::date)).map(LiftSet::key).orElse("");
+        return lift.stream().filter(s -> s.key().equals(latest)).toList();
     }
 }

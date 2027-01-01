@@ -10,6 +10,7 @@ import app.fitnesscoach.training.program.ProgramService;
 import app.fitnesscoach.training.program.ProgramSlot;
 import app.fitnesscoach.training.session.DatedSet;
 import app.fitnesscoach.training.session.SetLogRepository;
+import app.fitnesscoach.training.session.Sides;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -79,8 +80,12 @@ public class ProgressData {
     }
 
     public static List<StrengthTrend.LiftSet> liftSets(List<DatedSet> sets) {
-        return sets.stream().map(s -> new StrengthTrend.LiftSet(s.date(), s.sessionId(), s.exerciseId(), s.weightKg(),
-                s.reps())).toList();
+        return sets.stream().map(s -> new StrengthTrend.LiftSet(s.date(), s.sessionId(), s.exerciseId(), variant(s),
+                s.weightKg(), s.reps())).toList();
+    }
+
+    private static String variant(DatedSet s) {
+        return (s.machineId() == null ? "" : s.machineId()) + (s.sides() == Sides.BOTH ? "" : "/one-side");
     }
 
     public static List<SlotInsight.Session> sessions(List<DatedSet> sets) {

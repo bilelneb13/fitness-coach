@@ -38,9 +38,10 @@ export function kg(n: number | null | undefined): string {
   return `${Number(n.toFixed(2))}`
 }
 
-/** "40 kg × 12, 11, 10" or "8, 8, 8 reps" when there is no weight yet. */
-export function targetText(t: Target): string {
+/** "40 kg × 12, 11, 10" or "8, 8, 8 reps" when there is no weight yet. Timed exercises count seconds. */
+export function targetText(t: Target, timed = false): string {
   const reps = t.reps.every((r) => r === t.reps[0]) ? `${t.reps.length} × ${t.reps[0]}` : t.reps.join(', ')
+  if (timed) return `${t.weightKg ? `${kg(t.weightKg)} kg, ` : ''}${reps} s`
   return t.weightKg == null ? `${reps} reps` : `${kg(t.weightKg)} kg × ${reps}`
 }
 

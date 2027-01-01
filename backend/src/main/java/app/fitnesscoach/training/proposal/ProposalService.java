@@ -11,6 +11,7 @@ import app.fitnesscoach.training.program.ProgramDay;
 import app.fitnesscoach.training.program.ProgramService;
 import app.fitnesscoach.training.program.ProgramSlot;
 import app.fitnesscoach.training.session.SessionService;
+import app.fitnesscoach.training.session.SetLog;
 import app.fitnesscoach.training.session.SetLogRepository;
 import app.fitnesscoach.training.session.WorkoutSession;
 import java.math.BigDecimal;
@@ -19,6 +20,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -158,13 +160,19 @@ public class ProposalService {
         return stalled;
     }
 
+    /** Looks at the machine used last: numbers from another machine say nothing about a stall. */
     private boolean isStalled(UUID memberId, String exerciseId) {
-        List<WorkoutSession> recent = sets.sessionsWithExercise(memberId, exerciseId, PageRequest.of(0, STALL_SESSIONS));
+        UUID machine = sets.newestSets(memberId, exerciseId, PageRequest.of(0, 1)).stream()
+                .map(SetLog::getMachineId).filter(Objects::nonNull).findFirst().orElse(SetLogRepository.NO_MACHINE);
+        List<WorkoutSession> recent = sets.sessionsOnMachine(memberId, exerciseId, machine, SetLogRepository.NO_MACHINE,
+                PageRequest.of(0, STALL_SESSIONS));
         if (recent.size() < STALL_SESSIONS) {
             return false;
         }
         List<BigDecimal> best = recent.stream().map(s -> sets.findBySessionIdAndExerciseIdOrderBySetNumber(s.getId(), exerciseId)
-                        .stream().map(l -> SessionService.estimatedOneRepMax(l.getWeightKg(), l.getReps()))
+                        .stream().filter(l -> l.isWorking() && l.getHoldSeconds() == null
+                                && Objects.requireNonNullElse(l.getMachineId(), SetLogRepository.NO_MACHINE).equals(machine))
+                        .map(l -> SessionService.estimatedOneRepMax(l.getWeightKg(), l.getReps()))
                         .max(BigDecimal::compareTo).orElse(BigDecimal.ZERO))
                 .toList();
         BigDecimal oldest = best.get(STALL_SESSIONS - 1);

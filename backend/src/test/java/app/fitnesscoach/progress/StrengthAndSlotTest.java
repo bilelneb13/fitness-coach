@@ -42,6 +42,18 @@ class StrengthAndSlotTest {
     }
 
     @Test
+    void followsOnlyTheMachineUsedLast() {
+        List<StrengthTrend.LiftSet> sets = List.of(
+                new StrengthTrend.LiftSet(TODAY.minusDays(14), UUID.randomUUID(), "pulldown", "cybex",
+                        BigDecimal.valueOf(90), 8),
+                new StrengthTrend.LiftSet(TODAY.minusDays(7), UUID.randomUUID(), "pulldown", "panatta",
+                        BigDecimal.valueOf(60), 10));
+        StrengthTrend.Lift l = StrengthTrend.compute("pulldown", sets, TODAY, null);
+        assertThat(l.points()).hasSize(1);
+        assertThat(l.bestKg()).isEqualByComparingTo("80.0");
+    }
+
+    @Test
     void flatLiftIsHoldingAndTwoSessionsAreNotEnough() {
         List<StrengthTrend.LiftSet> sets = new ArrayList<>();
         for (int w = 0; w < 4; w++) {
