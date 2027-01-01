@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { training, type ImportPreview, type Template } from '../../lib/training'
 import { ProgramForm, type Draft } from './ProgramForm'
-import { UPPER_LOWER } from './templates'
 
 const EXAMPLE = `Day 1 - Push
 Bench press 4x6-8
@@ -30,18 +29,24 @@ function previewToDraft(p: ImportPreview): Draft {
 }
 
 /** Pick a template or import your own program. Replaces the current program (old sessions are kept). */
-export function ProgramSetup({ onDone, onCancel }: { onDone: () => void; onCancel?: () => void }) {
+export function ProgramSetup({ onDone, onCancel, importOnly = false }: { onDone: () => void; onCancel?: () => void; importOnly?: boolean }) {
   const [templates, setTemplates] = useState<Template[]>([])
-  const [mode, setMode] = useState<'choose' | 'import' | 'review'>('choose')
+  const [mode, setMode] = useState<'choose' | 'import' | 'review'>(importOnly ? 'import' : 'choose')
+  const [recommended, setRecommended] = useState<string | null>(null)
   const [text, setText] = useState('')
   const [draft, setDraft] = useState<Draft | null>(null)
   const [skipped, setSkipped] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    training.templates().then((list) =>
-      setTemplates([...list.filter((t) => t.key === UPPER_LOWER), ...list.filter((t) => t.key !== UPPER_LOWER)]))
-  }, [])
+    if (importOnly) return
+    Promise.all([training.templates(), training.recommended()])
+      .then(([list, r]) => {
+        setRecommended(r.templateKey)
+        setTemplates([...list].sort((a, b) => Number(b.key === r.templateKey) - Number(a.key === r.templateKey)))
+      })
+      .catch(() => setError('Could not load the programs'))
+  }, [importOnly])
 
   const adopt = async (key: string) => {
     try {
@@ -89,7 +94,7 @@ export function ProgramSetup({ onDone, onCancel }: { onDone: () => void; onCance
           <textarea rows={14} value={text} placeholder={EXAMPLE} onChange={(e) => setText(e.target.value)} />
           {error && <p className="error">{error}</p>}
           <div className="row">
-            <button onClick={() => setMode('choose')}>Back</button>
+            <button onClick={() => importOnly ? onCancel?.() : setMode('choose')}>Back</button>
             <button className="primary" onClick={preview} disabled={!text.trim()}>Read it</button>
           </div>
         </div>
@@ -108,13 +113,13 @@ export function ProgramSetup({ onDone, onCancel }: { onDone: () => void; onCance
         <div className="card" key={t.key}>
           <div className="row spread">
             <h2>{t.name}</h2>
-            {t.key === UPPER_LOWER && <span className="badge">Recommended to start</span>}
+            {t.key === recommended && <span className="badge">Recommended for you</span>}
           </div>
           <p className="muted small">{t.description}</p>
           <details>
             <summary className="small">See the days</summary>
             {t.days.map((d) => (
-              <p key={d.name} className="small"><strong>{d.name}</strong>{d.cardioFinisher ? ' (cardio finisher)' : ''}: {d.exercises.join(', ')}</p>
+              <p key={d.name} className="small"><strong>{d.name}</strong>{d.cardioFinisher ? ' (cardio finisher)' : ''}: {d.exercises.map((e) => e.name).join(', ')}</p>
             ))}
           </details>
           <button onClick={() => adopt(t.key)}>Start with this</button>

@@ -5,6 +5,7 @@ import app.fitnesscoach.training.program.ProgramViews.ImportPreview;
 import app.fitnesscoach.training.program.ProgramViews.ImportRequest;
 import app.fitnesscoach.training.program.ProgramViews.ProgramInput;
 import app.fitnesscoach.training.program.ProgramViews.ProgramView;
+import app.fitnesscoach.training.program.ProgramViews.RecommendationView;
 import app.fitnesscoach.training.program.ProgramViews.TemplateView;
 import app.fitnesscoach.training.proposal.ProposalService;
 import app.fitnesscoach.training.proposal.ProposalService.ProposalView;
@@ -37,6 +38,11 @@ public class ProgramController {
     @GetMapping("/program-templates")
     public List<TemplateView> templates() {
         return programs.templates();
+    }
+
+    @GetMapping("/program-templates/recommended")
+    public RecommendationView recommended(CurrentMember me) {
+        return programs.recommendation(me.id());
     }
 
     /** Your active program, or 204 if you have none yet. */

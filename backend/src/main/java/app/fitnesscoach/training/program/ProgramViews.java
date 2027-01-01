@@ -67,7 +67,11 @@ public final class ProgramViews {
                                List<TemplateDayView> days) {
     }
 
-    public record TemplateDayView(String name, boolean cardioFinisher, List<String> exercises) {
+    public record TemplateDayView(String name, boolean cardioFinisher, List<Exercise> exercises) {
+    }
+
+    /** The template that fits the person's experience and days a week, and why. */
+    public record RecommendationView(String templateKey, String reason) {
     }
 
     public record ImportRequest(@NotNull @Size(max = 20_000) String text) {

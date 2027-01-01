@@ -49,7 +49,9 @@ public class ProfileController {
             @DecimalMin("100") @DecimalMax("250") BigDecimal heightCm,
             @NotBlank String timezone,
             @NotNull CoachTone coachTone,
-            @NotNull Sharing sharing) {
+            @NotNull Sharing sharing,
+            Experience experience,
+            @Min(1) @Max(7) Integer trainingDays) {
     }
 
     public record ProfileResponse(
@@ -62,12 +64,16 @@ public class ProfileController {
             BigDecimal heightCm,
             String timezone,
             CoachTone coachTone,
-            Sharing sharing) {
+            Sharing sharing,
+            Experience experience,
+            Integer trainingDays,
+            boolean setupDone) {
 
         public static ProfileResponse of(Member m) {
             return new ProfileResponse(m.getId(), m.getEmail(), m.getDisplayName(), m.getGoal(), m.getSex(),
                     m.getBirthYear(), m.getHeightCm(), m.getTimezone(), m.getCoachTone(),
-                    new Sharing(m.getSharing().isWeight(), m.getSharing().isMeasurements()));
+                    new Sharing(m.getSharing().isWeight(), m.getSharing().isMeasurements()),
+                    m.getExperience(), m.getTrainingDays(), m.isSetupDone());
         }
     }
 }

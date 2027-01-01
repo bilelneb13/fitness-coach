@@ -1,5 +1,6 @@
 package app.fitnesscoach.training.program;
 
+import app.fitnesscoach.member.Experience;
 import java.util.List;
 import java.util.Optional;
 
@@ -118,6 +119,34 @@ public final class ProgramTemplates {
 
     public static Optional<Template> find(String key) {
         return ALL.stream().filter(t -> t.key().equals(key)).findFirst();
+    }
+
+    public record Recommendation(String templateKey, String reason) {
+    }
+
+    /**
+     * Each muscle should be trained about twice a week, so the days a week decide. Push/pull/legs reaches that only
+     * from five days on, with more exercises than a beginner needs. Sources: docs/research/training-strategies.md.
+     *
+     * @param experience null when they didn't say
+     * @param days       days a week, null when they didn't say
+     */
+    public static Recommendation recommend(Experience experience, Integer days) {
+        if (days == null) {
+            return experience == Experience.NEW
+                    ? new Recommendation(FULL_BODY, "Three short sessions are a good way to learn the exercises.")
+                    : new Recommendation(UPPER_LOWER, "It trains every muscle twice a week.");
+        }
+        if (days <= 3) {
+            return new Recommendation(FULL_BODY, days == 3 ? "With 3 days a week, it trains every muscle each time."
+                    : "With so few days, training everything each time works best. The three days take turns.");
+        }
+        if (days == 4) {
+            return new Recommendation(UPPER_LOWER, "With 4 days a week, it trains every muscle twice.");
+        }
+        return experience == Experience.EXPERIENCED
+                ? new Recommendation(PUSH_PULL_LEGS, "With %d days a week, you go through it about twice.".formatted(days))
+                : new Recommendation(UPPER_LOWER, "Four good days are enough to grow at your level. Use the others to rest or for cardio.");
     }
 
     private static DayTemplate day(String name, boolean cardio, SlotTemplate... slots) {

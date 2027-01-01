@@ -84,7 +84,7 @@ export interface Template {
   name: string
   description: string
   daysPerWeek: number
-  days: { name: string; cardioFinisher: boolean; exercises: string[] }[]
+  days: { name: string; cardioFinisher: boolean; exercises: Exercise[] }[]
 }
 
 export interface ImportLine {
@@ -394,6 +394,7 @@ export const training = {
   history: (id: string) => request<HistoryEntry[]>('GET', `/api/exercises/${id}/history`),
 
   templates: () => request<Template[]>('GET', '/api/program-templates'),
+  recommended: () => request<{ templateKey: string; reason: string }>('GET', '/api/program-templates/recommended'),
   activeProgram: () => optional<Program>('/api/programs/active'),
   adoptTemplate: (key: string) => request<Program>('POST', `/api/programs/from-template/${key}`),
   previewImport: (text: string) => request<ImportPreview>('POST', '/api/programs/import/preview', { text }),
