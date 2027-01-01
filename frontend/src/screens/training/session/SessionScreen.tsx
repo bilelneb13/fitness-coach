@@ -25,11 +25,16 @@ const keyOf = (e: SessionExercise) => e.slotId ?? `extra:${e.exercise.id}`
 const isDone = (e: SessionExercise) => setsDone(e) >= e.sets
 
 /** An exercise added on the spot. The server only knows it once its first set is logged. */
-const pending = (e: Exercise, machine: Machine | null): SessionExercise => ({
-  slotId: null, exercise: e, plannedExercise: null, swapped: false, sets: 3, repMin: 8, repMax: 12,
-  restSeconds: null, weightStepKg: machine?.stepKg ?? 2.5, target: { weightKg: null, reps: [8, 8, 8], reason: 'FIRST_TIME', advice: '' },
-  lastTime: null, slotLastTime: null, logged: [], timed: e.id === 'plank', machine, elsewhere: null,
-})
+const pending = (e: Exercise, machine: Machine | null): SessionExercise => {
+  const timed = e.id === 'plank'
+  const repMin = timed ? 20 : 8
+  return {
+    slotId: null, exercise: e, plannedExercise: null, swapped: false, sets: 3, repMin, repMax: timed ? 60 : 12,
+    restSeconds: null, weightStepKg: machine?.stepKg ?? 2.5,
+    target: { weightKg: null, reps: [repMin, repMin, repMin], reason: 'FIRST_TIME', advice: '' },
+    lastTime: null, slotLastTime: null, logged: [], timed, machine, elsewhere: null,
+  }
+}
 
 export function SessionScreen({ id, onDone }: Props) {
   const [session, setSession] = useState<Session | null>(null)
@@ -50,7 +55,9 @@ export function SessionScreen({ id, onDone }: Props) {
   useEffect(() => {
     training.session(id).then((s) => {
       setSession(s)
-      const next = s.exercises.find((e) => !isDone(e))
+      // Back to the exercise in progress, or the first one that still has sets to do.
+      const todo = s.exercises.filter((e) => !isDone(e))
+      const next = todo.findLast((e) => e.logged.length > 0) ?? todo[0]
       setOpenKey(next && !s.finished ? keyOf(next) : null)
     }).catch(() => setError('Could not load the workout'))
   }, [id])

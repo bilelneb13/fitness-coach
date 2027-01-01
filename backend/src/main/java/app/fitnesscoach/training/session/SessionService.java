@@ -404,6 +404,13 @@ public class SessionService {
         return new ElsewhereView(sessions.findById(last.getSessionId()).orElseThrow().getDate(), name, same);
     }
 
+    private static DoubleProgression.Target target(Exercise e, int sets, int min, int max, BigDecimal step,
+                                                   Optional<LastTime> last) {
+        List<LoggedSet> done = progressionSets(e, last);
+        return e.timed() ? DoubleProgression.nextHold(sets, min, max, step, done)
+                : DoubleProgression.next(sets, min, max, step, done);
+    }
+
     /** What double progression builds on: reps, or seconds for exercises that are timed. */
     private static List<LoggedSet> progressionSets(Exercise e, Optional<LastTime> last) {
         return last.map(l -> l.sets().stream()
@@ -451,8 +458,7 @@ public class SessionService {
             LastTime slotLast = last.isPresent() ? null : slotLastTime(me.getId(), slot.getId(), session.getId(), exercise);
             BigDecimal step = machine != null && machine.getStepKg() != null ? machine.getStepKg()
                     : slot.getWeightStepKg() != null ? slot.getWeightStepKg() : done.equipment().defaultStepKg();
-            DoubleProgression.Target target = DoubleProgression.next(slot.getSets(), slot.getRepMin(), slot.getRepMax(),
-                    step, progressionSets(done, last));
+            DoubleProgression.Target target = target(done, slot.getSets(), slot.getRepMin(), slot.getRepMax(), step, last);
             exercises.add(new SessionExercise(slot.getId(), done, planned, !doneId.equals(slot.getExerciseId()),
                     slot.getSets(), slot.getRepMin(), slot.getRepMax(), slot.getRestSeconds(), step, target,
                     last.orElse(null), slotLast, slotSets, done.timed(),
@@ -472,9 +478,10 @@ public class SessionService {
                 BigDecimal step = machine != null && machine.getStepKg() != null ? machine.getStepKg()
                         : e.equipment().defaultStepKg();
                 Optional<LastTime> last = lastTime(me.getId(), id, e.name(), machineId, session.getId());
-                DoubleProgression.Target target = DoubleProgression.next(3, 8, 12, step,
-                        progressionSets(e, last));
-                exercises.add(new SessionExercise(null, e, null, false, 3, 8, 12, null,
+                int min = e.timed() ? 20 : 8;
+                int max = e.timed() ? 60 : 12;
+                DoubleProgression.Target target = target(e, 3, min, max, step, last);
+                exercises.add(new SessionExercise(null, e, null, false, 3, min, max, null,
                         step, target, last.orElse(null), null, list, e.timed(),
                         machine == null ? null : machines.view(me.getId(), machine),
                         last.isPresent() ? null : elsewhere(me, id, session.getId())));

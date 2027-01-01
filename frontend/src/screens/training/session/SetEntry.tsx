@@ -107,12 +107,12 @@ export function SetEntry({ ex, editing, onSubmit, onDelete, onCancelEdit, onSett
               <Stepper label="seconds" unit={oneSided ? 's per side' : 'seconds'} value={draft.hold} onChange={(hold) => change({ hold })}
                 onStep={(dir) => change({ hold: nudge(draft.hold!, dir * 5, 0) })} />
             ) : (
-              <Stepper label="reps" unit={oneSided ? (draft.otherReps != null && i === 0 ? 'reps left' : 'per side') : 'reps'} value={s.reps}
+              <Stepper label="reps" unit={oneSided ? (draft.otherReps != null && i === 0 ? 'left' : 'per side') : 'reps'} value={s.reps}
                 onChange={(reps) => setStage(i, { ...s, reps })} onStep={(dir) => setStage(i, { ...s, reps: nudge(s.reps, dir, 0) })} />
             )}
             {i === 0 && oneSided && draft.hold == null && draft.otherReps != null && (
               <div className="col-start-2">
-                <Stepper label="reps right" unit="reps right" value={draft.otherReps} onChange={(otherReps) => change({ otherReps })}
+                <Stepper label="reps right" unit="right" value={draft.otherReps} onChange={(otherReps) => change({ otherReps })}
                   onStep={(dir) => change({ otherReps: nudge(draft.otherReps!, dir, 0) })} />
               </div>
             )}

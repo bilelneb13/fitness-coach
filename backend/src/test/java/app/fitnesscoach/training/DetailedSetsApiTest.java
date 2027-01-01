@@ -176,12 +176,12 @@ class DetailedSetsApiTest extends ApiTestSupport {
     void timedExercisesProgressInSeconds() throws Exception {
         String s = start(bilel, "2025-03-03");
         for (int i = 0; i < 3; i++) {
-            log(bilel, s, "plank", "\"weightKg\":0,\"reps\":1,\"holdSeconds\":10").andExpect(status().isOk());
+            log(bilel, s, "plank", "\"weightKg\":0,\"reps\":1,\"holdSeconds\":30").andExpect(status().isOk());
         }
         finish(bilel, s);
         String next = start(bilel, "2025-03-06");
-        log(bilel, next, "plank", "\"weightKg\":0,\"reps\":1,\"holdSeconds\":11")
+        log(bilel, next, "plank", "\"weightKg\":0,\"reps\":1,\"holdSeconds\":35")
                 .andExpect(jsonPath(EX + ".timed").value(true))
-                .andExpect(jsonPath(EX + ".target.reps[0]").value(11));
+                .andExpect(jsonPath(EX + ".target.reps[0]").value(35));
     }
 }

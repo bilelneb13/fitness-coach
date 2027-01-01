@@ -58,6 +58,23 @@ public final class DoubleProgression {
                 "Same weight as last time. Beat it by a rep where you can, up to %d.".formatted(repMax));
     }
 
+    /** The same idea for exercises held for time: the range is in seconds, and a step up is 5 of them. */
+    public static Target nextHold(int sets, int minSeconds, int maxSeconds, BigDecimal step, List<LoggedSet> last) {
+        Target t = next(sets, minSeconds, maxSeconds, step, last);
+        return switch (t.reason()) {
+            case FIRST_TIME -> new Target(null, t.reps(), t.reason(),
+                    "First time: hold for %s seconds, and stop when your form slips.".formatted(range(minSeconds, maxSeconds)));
+            case ADD_REPS -> new Target(t.weightKg(),
+                    // next() already added one second
+                    t.reps().stream().map(s -> s == minSeconds ? s : Math.min(maxSeconds, s + 4)).toList(), t.reason(),
+                    "Hold about 5 seconds longer than last time, up to %d.".formatted(maxSeconds));
+            case ADD_WEIGHT -> new Target(t.weightKg(), t.reps(), t.reason(),
+                    "You held %d seconds on every set: add %s kg and start again at %d seconds."
+                            .formatted(maxSeconds, plain(step), minSeconds));
+            case TOP_OF_RANGE_NO_STEP -> t;
+        };
+    }
+
     private static List<Integer> repeat(int value, int times) {
         List<Integer> list = new ArrayList<>();
         for (int i = 0; i < times; i++) {
