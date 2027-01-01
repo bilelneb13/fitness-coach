@@ -44,6 +44,10 @@ public class WorkoutSession {
     @Column(name = "time_slot", nullable = false)
     private TimeSlot timeSlot;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "last_meal")
+    private LastMeal lastMeal;
+
     @Column(name = "together_id")
     private UUID togetherId;
 
@@ -93,6 +97,7 @@ public class WorkoutSession {
         this.dayName = dayName;
         this.date = date;
         this.timeSlot = timeSlot;
+        this.lastMeal = timeSlot == TimeSlot.FASTED_MORNING ? LastMeal.FASTED : null;
         this.cardioPlanned = cardioPlanned;
         this.leadWith = leadWith;
     }
@@ -138,8 +143,15 @@ public class WorkoutSession {
         return timeSlot;
     }
 
-    public void setTimeSlot(TimeSlot timeSlot) {
-        this.timeSlot = timeSlot;
+    public LastMeal getLastMeal() {
+        return lastMeal;
+    }
+
+    /** The training time follows from the meal and the time of day, so the person answers one question. */
+    public void setLastMeal(LastMeal lastMeal, DayPart part) {
+        this.lastMeal = lastMeal;
+        this.timeSlot = part != DayPart.MORNING ? TimeSlot.EVENING
+                : lastMeal == LastMeal.FASTED ? TimeSlot.FASTED_MORNING : TimeSlot.AFTER_BREAKFAST;
     }
 
     public UUID getTogetherId() {

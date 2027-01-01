@@ -21,9 +21,11 @@ import app.fitnesscoach.training.routine.DrillCatalog;
 import app.fitnesscoach.training.routine.Phase;
 import app.fitnesscoach.training.routine.RoutineService;
 import app.fitnesscoach.training.routine.RoutineService.RoutineView;
+import app.fitnesscoach.training.session.Comparison.Done;
 import app.fitnesscoach.training.session.DoubleProgression.LoggedSet;
 import app.fitnesscoach.training.session.SessionViews.BlocksRequest;
 import app.fitnesscoach.training.session.SessionViews.CardioBlock;
+import app.fitnesscoach.training.session.SessionViews.ComparisonView;
 import app.fitnesscoach.training.session.SessionViews.DrillsRequest;
 import app.fitnesscoach.training.session.SessionViews.ElsewhereView;
 import app.fitnesscoach.training.session.SessionViews.HistoryEntry;
@@ -42,11 +44,13 @@ import app.fitnesscoach.training.session.SessionViews.SwapRequest;
 import app.fitnesscoach.training.session.SessionViews.TogetherView;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +66,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class SessionService {
 
     private static final int MAX_HISTORY = 12;
+    /** A session in the same conditions is preferred over a newer one only when it is this recent. */
+    private static final int COMPARABLE_DAYS = 42;
 
     private final WorkoutSessionRepository sessions;
     private final SetLogRepository sets;
@@ -159,10 +165,10 @@ public class SessionService {
     }
 
     @Transactional
-    public SessionView setTimeSlot(UUID memberId, UUID sessionId, TimeSlot slot) {
+    public SessionView setLastMeal(UUID memberId, UUID sessionId, LastMeal meal) {
         Member me = members.get(memberId);
         WorkoutSession session = owned(memberId, sessionId);
-        session.setTimeSlot(slot);
+        session.setLastMeal(meal, Conditions.of(session, zone(me)).part());
         return view(me, session);
     }
 
@@ -437,6 +443,62 @@ public class SessionService {
                                 .map(SessionService::setView).toList()));
     }
 
+    /**
+     * This exercise next to an earlier session on the same machine, done the same way (both arms or one). The newest
+     * one in similar conditions comes first, if it isn't too old, and otherwise the newest one of all. Null without a
+     * set done today or without an earlier session.
+     */
+    private ComparisonView comparison(Member me, WorkoutSession session, Exercise e, UUID machineId,
+                                      List<SetView> todaySets, List<SetLog> logged) {
+        List<SetView> working = todaySets.stream()
+                .filter(s -> s.type() != SetType.WARM_UP && Objects.equals(s.machineId(), machineId)).toList();
+        if (working.isEmpty()) {
+            return null;
+        }
+        Sides sides = working.getFirst().sides();
+        Map<UUID, Instant> times = new HashMap<>();
+        logged.forEach(l -> times.put(l.getId(), l.getLoggedAt()));
+        List<Done> now = working.stream().filter(s -> s.sides() == sides).map(s -> new Done(s, times.get(s.id()))).toList();
+
+        ZoneId zone = zone(me);
+        Conditions today = Conditions.of(session, zone);
+        UUID machine = Objects.requireNonNullElse(machineId, SetLogRepository.NO_MACHINE);
+        WorkoutSession newest = null;
+        List<Done> newestSets = null;
+        for (WorkoutSession s : sets.sessionsOnMachine(me.getId(), e.id(), machine, SetLogRepository.NO_MACHINE,
+                PageRequest.of(0, MAX_HISTORY))) {
+            if (s.getId().equals(session.getId()) || s.getFinishedAt().isAfter(session.getStartedAt())) {
+                continue;
+            }
+            if (newest != null && s.getDate().isBefore(session.getDate().minusDays(COMPARABLE_DAYS))) {
+                break;
+            }
+            boolean similar = today.similarTo(Conditions.of(s, zone));
+            if (newest != null && !similar) {
+                continue;
+            }
+            List<Done> then = sets.findBySessionIdAndExerciseIdOrderBySetNumber(s.getId(), e.id()).stream()
+                    .filter(l -> l.isWorking() && l.getSides() == sides && Objects.equals(l.getMachineId(), machineId))
+                    .map(l -> new Done(setView(l), l.getLoggedAt())).toList();
+            if (then.isEmpty()) {
+                continue;
+            }
+            if (similar) {
+                return comparisonView(s, zone, true, e, then, now);
+            }
+            newest = s;
+            newestSets = then;
+        }
+        return newest == null ? null : comparisonView(newest, zone, false, e, newestSets, now);
+    }
+
+    private static ComparisonView comparisonView(WorkoutSession s, ZoneId zone, boolean similar, Exercise e,
+                                                 List<Done> then, List<Done> now) {
+        Comparison.Result r = Comparison.compare(then, now, e.equipment() != Equipment.BODYWEIGHT, e.assisted());
+        return new ComparisonView(s.getDate(), Conditions.of(s, zone).part(), s.getLastMeal(), similar, r.verdict(),
+                r.headline(), r.detail(), r.metrics());
+    }
+
     /** The last session on another machine, shown as a guide when this one has no history yet. */
     private ElsewhereView elsewhere(Member me, String exerciseId, UUID excludeSession) {
         List<SetLog> newest = sets.newestSets(me.getId(), exerciseId, PageRequest.of(0, 30)).stream()
@@ -457,6 +519,9 @@ public class SessionService {
     private static DoubleProgression.Target target(Exercise e, int sets, int min, int max, BigDecimal step,
                                                    Optional<LastTime> last) {
         List<LoggedSet> done = progressionSets(e, last);
+        if (e.assisted() && !done.isEmpty()) {
+            return DoubleProgression.nextAssisted(sets, min, max, step, done);
+        }
         return e.timed() ? DoubleProgression.nextHold(sets, min, max, step, done)
                 : DoubleProgression.next(sets, min, max, step, done);
     }
@@ -511,7 +576,8 @@ public class SessionService {
                     slot.getSets(), slot.getRepMin(), slot.getRepMax(), slot.getRestSeconds(), step, target,
                     last.orElse(null), slotLast, slotSets, done.timed(),
                     machine == null ? null : machines.view(me.getId(), machine),
-                    last.isPresent() ? null : elsewhere(me, done.id(), session.getId())));
+                    last.isPresent() ? null : elsewhere(me, done.id(), session.getId()),
+                    comparison(me, session, done, machineId, slotSets, logged)));
         }
         // Exercises added on the spot, outside the program.
         Map<String, List<SetView>> extras = new LinkedHashMap<>();
@@ -531,7 +597,8 @@ public class SessionService {
                 exercises.add(new SessionExercise(null, e, null, false, 3, min, max, null,
                         step, target, last.orElse(null), null, list, e.timed(),
                         machine == null ? null : machines.view(me.getId(), machine),
-                        last.isPresent() ? null : elsewhere(me, id, session.getId())));
+                        last.isPresent() ? null : elsewhere(me, id, session.getId()),
+                        comparison(me, session, e, machineId, list, logged)));
             }
         });
 
@@ -548,7 +615,8 @@ public class SessionService {
 
         Area area = areaOf(me, session);
         return new SessionView(session.getId(), session.getDate(), session.getDayName(), session.getProgramDayId(),
-                session.getTimeSlot(), session.isFinished(), session.getStartedAt(), session.getFinishedAt(),
+                session.getTimeSlot(), Conditions.of(session, zone(me)).part(), session.getLastMeal(),
+                session.isFinished(), session.getStartedAt(), session.getFinishedAt(),
                 session.getLeadWith(), together, area,
                 new RoutineBlock(routinePlan(session, area, Phase.BEFORE), session.getMobilityStatus()),
                 new RoutineBlock(routinePlan(session, area, Phase.AFTER), session.getStretchingStatus()),
@@ -639,18 +707,20 @@ public class SessionService {
                 List.copyOf(l.getDrops()));
     }
 
+    private static ZoneId zone(Member me) {
+        try {
+            return ZoneId.of(me.getTimezone());
+        } catch (RuntimeException e) {
+            return ZoneId.systemDefault();
+        }
+    }
+
     /** The person's usual slot, or a guess from the clock. */
     public TimeSlot defaultSlot(Member me) {
         if (me.getDefaultTimeSlot() != null) {
             return me.getDefaultTimeSlot();
         }
-        LocalTime now;
-        try {
-            now = LocalTime.now(ZoneId.of(me.getTimezone()));
-        } catch (RuntimeException e) {
-            now = LocalTime.now();
-        }
-        return now.isBefore(LocalTime.of(14, 0)) ? TimeSlot.AFTER_BREAKFAST : TimeSlot.EVENING;
+        return LocalTime.now(zone(me)).isBefore(LocalTime.of(14, 0)) ? TimeSlot.AFTER_BREAKFAST : TimeSlot.EVENING;
     }
 
     /** Used by the program screen to say which day comes next in the rotation. */

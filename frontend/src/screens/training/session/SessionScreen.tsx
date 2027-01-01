@@ -4,18 +4,19 @@ import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { Button } from '../../../components/ui/Button'
 import { Chip } from '../../../components/ui/Chip'
 import { dayLabel } from '../../../lib/dates'
-import { slotLabel } from '../../../lib/format'
+import { conditionsText, mealLabel } from '../../../lib/compare'
 import { clock, DEFAULT_REST, loadRest, restTaken, saveRest, type RestClock } from '../../../lib/rest'
 import { setsDone, workSeconds } from '../../../lib/sets'
 import {
   training, type BlockStatus, type Exercise, type Machine, type Session, type SessionExercise, type SetDetails,
-  type SlotSettings, type TimeSlot,
+  type LastMeal, type SlotSettings,
 } from '../../../lib/training'
 import { ExercisePicker } from '../ExercisePicker'
 import { BlockRow } from './BlockRow'
 import { ExerciseRow } from './ExerciseRow'
 import { RestBar } from './RestBar'
 import { RoutineRow } from './RoutineRow'
+import { WorkoutSummary } from './WorkoutSummary'
 
 interface Props {
   id: string
@@ -27,13 +28,13 @@ const isDone = (e: SessionExercise) => setsDone(e) >= e.sets
 
 /** An exercise added on the spot. The server only knows it once its first set is logged. */
 const pending = (e: Exercise, machine: Machine | null): SessionExercise => {
-  const timed = e.id === 'plank'
+  const { timed } = e
   const repMin = timed ? 20 : 8
   return {
     slotId: null, exercise: e, plannedExercise: null, swapped: false, sets: 3, repMin, repMax: timed ? 60 : 12,
     restSeconds: null, weightStepKg: machine?.stepKg ?? 2.5,
     target: { weightKg: null, reps: [repMin, repMin, repMin], reason: 'FIRST_TIME', advice: '' },
-    lastTime: null, slotLastTime: null, logged: [], timed, machine, elsewhere: null,
+    lastTime: null, slotLastTime: null, logged: [], timed, machine, elsewhere: null, comparison: null,
   }
 }
 
@@ -44,7 +45,7 @@ export function SessionScreen({ id, onDone }: Props) {
   const [extras, setExtras] = useState<Exercise[]>([])
   const [extraMachines, setExtraMachines] = useState<Record<string, Machine | null>>({})
   const [openKey, setOpenKey] = useState<string | null>(null)
-  const [choosingSlot, setChoosingSlot] = useState(false)
+  const [choosingMeal, setChoosingMeal] = useState(false)
   const [asked, setAsked] = useState<'finish' | 'discard' | null>(null)
   const [rest, setRestState] = useState<RestClock | null>(() => loadRest(id))
 
@@ -124,7 +125,8 @@ export function SessionScreen({ id, onDone }: Props) {
     if (missing && asked !== 'finish') return setAsked('finish')
     if (await run(() => training.finish(session.id))) {
       setRest(null)
-      onDone()
+      setOpenKey(null)
+      window.scrollTo(0, 0)
     }
   }
 
@@ -158,23 +160,29 @@ export function SessionScreen({ id, onDone }: Props) {
           <div className="flex items-start justify-between gap-3 px-1">
             <div>
               <h1 className="m-0 font-display text-[34px] font-semibold leading-none">{session.dayName}</h1>
-              <button type="button" aria-expanded={choosingSlot} aria-label={`Training time: ${slotLabel[session.timeSlot]}. Change`}
-                onClick={() => setChoosingSlot(!choosingSlot)}
-                className="flex min-h-9 items-center gap-1 border-0 bg-transparent p-0 text-left text-sm text-soft">
-                {dayLabel(session.date)}, {slotLabel[session.timeSlot].toLowerCase()} <ChevronDown size={16} aria-hidden />
+              <button type="button" aria-expanded={choosingMeal} aria-label={`${conditionsText(session)}. Change when you last ate`}
+                onClick={() => setChoosingMeal(!choosingMeal)}
+                className="flex min-h-9 items-center gap-1 border-0 bg-transparent px-0 py-1 text-left text-sm leading-snug text-soft">
+                <span>{dayLabel(session.date)}, {conditionsText(session)}{!session.lastMeal && <span className="text-accent-text">. When did you eat?</span>}</span>
+                <ChevronDown size={16} aria-hidden className="shrink-0" />
               </button>
             </div>
             <Elapsed from={session.startedAt} to={session.finishedAt} />
           </div>
 
-          {choosingSlot && (
-            <div className="flex flex-wrap gap-2">
-              {(Object.keys(slotLabel) as TimeSlot[]).map((k) => (
-                <Chip key={k} on={session.timeSlot === k}
-                  onClick={() => { run(() => training.setTimeSlot(session.id, k)); setChoosingSlot(false) }}>{slotLabel[k]}</Chip>
-              ))}
+          {choosingMeal && (
+            <div className="flex flex-col gap-2 rounded-[20px] bg-surface p-3.5">
+              <p className="m-0 text-sm text-soft">When did you last eat? Workouts in similar conditions are compared first.</p>
+              <div className="flex flex-wrap gap-2">
+                {(Object.keys(mealLabel) as LastMeal[]).map((k) => (
+                  <Chip key={k} on={session.lastMeal === k} aria-pressed={session.lastMeal === k}
+                    onClick={() => { run(() => training.setLastMeal(session.id, k)); setChoosingMeal(false) }}>{mealLabel[k]}</Chip>
+                ))}
+              </div>
             </div>
           )}
+
+          {session.finished && <WorkoutSummary session={session} />}
 
           {session.together && (
             <p className="m-0 px-1 text-sm text-soft">
@@ -193,7 +201,7 @@ export function SessionScreen({ id, onDone }: Props) {
           {session.leadWith === 'CARDIO' && cardioRow}
           <RoutineRow session={session} phase="BEFORE" lead={session.leadWith === 'MOBILITY'} run={run} />
           {exercises.map((ex) => (
-            <ExerciseRow key={keyOf(ex)} ex={ex} open={openKey === keyOf(ex)}
+            <ExerciseRow key={keyOf(ex)} ex={ex} finished={session.finished} open={openKey === keyOf(ex)}
               onToggle={() => setOpenKey(openKey === keyOf(ex) ? null : keyOf(ex))}
               inSession={session.exercises.map((e) => e.exercise.id)}
               onLog={(v) => logSet(ex, v)}
@@ -211,7 +219,7 @@ export function SessionScreen({ id, onDone }: Props) {
           {error && <p role="alert" className="error m-0">{error}</p>}
 
           {session.finished ? (
-            <Button look="primary" onClick={onDone}>Back</Button>
+            <Button look="primary" onClick={onDone}>Done</Button>
           ) : (
             <Button look={missing && asked !== 'finish' ? 'quiet' : 'primary'} className="min-h-13 rounded-2xl text-lg" onClick={finish}>
               {asked === 'finish' ? 'Some sets are missing. Finish anyway' : 'Finish workout'}
@@ -251,7 +259,7 @@ function Elapsed({ from, to }: { from: string; to: string | null }) {
   }, [to])
   const seconds = ((to ? new Date(to).getTime() : now) - start) / 1000
   return (
-    <div className="text-right">
+    <div className="shrink-0 whitespace-nowrap text-right">
       <div className="font-display text-[28px] font-semibold leading-none tabular-nums">
         {seconds >= 3600 ? `${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)}` : clock(seconds)}
       </div>

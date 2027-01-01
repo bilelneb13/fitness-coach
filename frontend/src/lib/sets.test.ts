@@ -12,7 +12,7 @@ const exercise = (over: Partial<SessionExercise> = {}): SessionExercise => ({
   slotId: 'x', exercise: { id: 'lat-pulldown' } as SessionExercise['exercise'], plannedExercise: null, swapped: false,
   sets: 3, repMin: 8, repMax: 12, restSeconds: 120, weightStepKg: 5,
   target: { weightKg: 65, reps: [9, 8, 8], reason: 'ADD_REPS', advice: '' }, lastTime: null, slotLastTime: null, logged: [],
-  timed: false, elsewhere: null,
+  timed: false, elsewhere: null, comparison: null,
   machine: { id: 'm', exerciseId: 'lat-pulldown', brand: 'Panatta', loading: 'CABLE_STACK', stepKg: 5, addonsKg: [1.75, 3.5], seatNote: null },
   ...over,
 })

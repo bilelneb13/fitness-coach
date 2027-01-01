@@ -75,7 +75,7 @@ public final class SessionViews {
     public record AreaRequest(Area area) {
     }
 
-    public record SlotRequest(@NotNull TimeSlot timeSlot) {
+    public record LastMealRequest(@NotNull LastMeal lastMeal) {
     }
 
     public record SetView(UUID id, int setNumber, BigDecimal weightKg, int reps, Integer rir, Integer restSeconds,
@@ -91,6 +91,16 @@ public final class SessionViews {
     }
 
     /**
+     * The exercise next to an earlier session on the same machine.
+     *
+     * @param sameConditions false when there was no session at about this time of day and this long after a meal
+     */
+    public record ComparisonView(LocalDate date, DayPart dayPart, LastMeal lastMeal, boolean sameConditions,
+                                 Comparison.Verdict verdict, String headline, String detail,
+                                 List<Comparison.Metric> metrics) {
+    }
+
+    /**
      * One exercise in the session. {@code lastTime} is this exercise's own last session on the same machine;
      * {@code slotLastTime} is the last time this program slot was trained with a different exercise (after a swap).
      */
@@ -98,7 +108,7 @@ public final class SessionViews {
                                   int sets, int repMin, int repMax, Integer restSeconds,
                                   BigDecimal weightStepKg, Target target,
                                   LastTime lastTime, LastTime slotLastTime, List<SetView> logged, boolean timed,
-                                  MachineView machine, ElsewhereView elsewhere) {
+                                  MachineView machine, ElsewhereView elsewhere, ComparisonView comparison) {
     }
 
     /** @param reps null when the drill is done for time; {@code seconds} is the whole drill, both sides */
@@ -120,7 +130,7 @@ public final class SessionViews {
     }
 
     public record SessionView(UUID id, LocalDate date, String dayName, UUID programDayId, TimeSlot timeSlot,
-                              boolean finished, Instant startedAt, Instant finishedAt, Block leadWith,
+                              DayPart dayPart, LastMeal lastMeal, boolean finished, Instant startedAt, Instant finishedAt, Block leadWith,
                               TogetherView together, Area area, RoutineBlock mobility, RoutineBlock stretching,
                               CardioBlock cardio,
                               List<SessionExercise> exercises) {

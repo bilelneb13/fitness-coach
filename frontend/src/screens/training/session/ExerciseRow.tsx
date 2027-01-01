@@ -9,12 +9,14 @@ import { clock } from '../../../lib/rest'
 import { guideText, loadingLabel, setNotes, setsDone, setText } from '../../../lib/sets'
 import type { Machine, SessionExercise, SetDetails, SetView, SlotSettings } from '../../../lib/training'
 import { ChangeExerciseSheet } from './ChangeExerciseSheet'
+import { CompareSheet, VerdictRow } from './CompareSheet'
 import { MachineSheet } from './MachineSheet'
 import { SetEntry } from './SetEntry'
 
 interface Props {
   ex: SessionExercise
   open: boolean
+  finished: boolean
   onToggle: () => void
   /** Exercises already in this session. */
   inSession: string[]
@@ -32,14 +34,17 @@ const HAS_MACHINES = ['MACHINE', 'CABLE', 'SMITH']
 
 /** One exercise in the workout list. Tapping it opens the sets; only one is open at a time. */
 export function ExerciseRow(props: Props) {
-  const { ex, open, onToggle, onError } = props
+  const { ex, open, finished, onToggle, onError } = props
   const [editing, setEditing] = useState<SetView | null>(null)
   const [changing, setChanging] = useState(false)
   const [machines, setMachines] = useState(false)
+  const [comparing, setComparing] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
   const count = setsDone(ex)
   const done = count >= ex.sets
   const target = targetText(ex.target, ex.timed)
+  // Half an exercise always looks lower than a whole one, so the verdict waits for the planned sets.
+  const verdict = done || finished ? ex.comparison : null
 
   const box = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(open)
@@ -77,7 +82,7 @@ export function ExerciseRow(props: Props) {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[17px] font-semibold leading-tight">{ex.exercise.name}</span>
-            <span className="block text-sm text-soft">{ex.swapped && ex.plannedExercise ? `Instead of ${ex.plannedExercise.name} today` : `${target}, ${muscle.toLowerCase()}`}</span>
+            <span className={`block text-sm ${verdict?.verdict === 'BETTER' ? 'text-accent-text' : 'text-soft'}`}>{verdict ? verdict.headline : ex.swapped && ex.plannedExercise ? `Instead of ${ex.plannedExercise.name} today` : `${target}, ${muscle.toLowerCase()}`}</span>
           </span>
           <Progress done={count} total={ex.sets} className="w-14" />
         </button>
@@ -105,6 +110,8 @@ export function ExerciseRow(props: Props) {
                   ))}
                 </div>
               )}
+
+              {verdict && <VerdictRow comparison={verdict} onOpen={() => setComparing(true)} />}
 
               {guideOpen && (
                 <div className="flex flex-col gap-1.5 rounded-2xl bg-ground/60 p-3 text-sm text-soft">
@@ -138,6 +145,7 @@ export function ExerciseRow(props: Props) {
       {machines && (
         <MachineSheet exercise={ex.exercise} current={ex.machine} onClose={() => setMachines(false)} onChoose={props.onMachine} />
       )}
+      {comparing && ex.comparison && <CompareSheet ex={ex} comparison={ex.comparison} onClose={() => setComparing(false)} />}
       {changing && (
         <ChangeExerciseSheet ex={ex} exclude={props.inSession} onClose={() => setChanging(false)}
           onPick={async (id, permanent) => { if (await props.onChange(id, permanent)) setChanging(false) }} />

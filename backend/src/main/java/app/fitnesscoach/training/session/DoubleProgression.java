@@ -58,6 +58,24 @@ public final class DoubleProgression {
                 "Same weight as last time. Beat it by a rep where you can, up to %d.".formatted(repMax));
     }
 
+    /** The same idea when the weight is help: reaching the top of the range takes some of it away. */
+    public static Target nextAssisted(int sets, int repMin, int repMax, BigDecimal step, List<LoggedSet> last) {
+        Target t = next(sets, repMin, repMax, step,
+                last.stream().map(s -> new LoggedSet(s.weightKg().negate(), s.reps())).toList());
+        BigDecimal help = t.weightKg().negate().max(BigDecimal.ZERO);
+        return switch (t.reason()) {
+            case ADD_WEIGHT -> new Target(help, t.reps(), t.reason(),
+                    help.signum() == 0 ? "You hit %d reps on every set: try it without help.".formatted(repMax)
+                            : "You hit %d reps on every set: take %s kg of help away and start again at %d reps."
+                                    .formatted(repMax, plain(step), repMin));
+            case TOP_OF_RANGE_NO_STEP -> new Target(help, t.reps(), t.reason(),
+                    "Top of the range on every set. Use less help next time.");
+            case ADD_REPS -> new Target(help, t.reps(), t.reason(),
+                    "Same help as last time. Beat it by a rep where you can, up to %d.".formatted(repMax));
+            case FIRST_TIME -> t;
+        };
+    }
+
     /** The same idea for exercises held for time: the range is in seconds, and a step up is 5 of them. */
     public static Target nextHold(int sets, int minSeconds, int maxSeconds, BigDecimal step, List<LoggedSet> last) {
         Target t = next(sets, minSeconds, maxSeconds, step, last);

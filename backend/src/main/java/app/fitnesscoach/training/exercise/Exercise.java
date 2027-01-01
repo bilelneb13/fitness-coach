@@ -1,5 +1,6 @@
 package app.fitnesscoach.training.exercise;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Set;
 
@@ -27,7 +28,15 @@ public record Exercise(
     private static final Set<String> TIMED = Set.of("plank", "side-plank", "copenhagen-plank", "hollow-hold", "wall-sit",
             "dead-hang", "plate-pinch");
 
+    /** Exercises where the weight is help from a machine, so less of it is harder. */
+    private static final Set<String> ASSISTED = Set.of("assisted-pull-up", "band-assisted-pull-up");
+
+    public boolean assisted() {
+        return ASSISTED.contains(id);
+    }
+
     /** Measured in seconds, so its rep range in a program is a range of seconds. */
+    @JsonProperty
     public boolean timed() {
         return TIMED.contains(id);
     }
