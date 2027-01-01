@@ -21,3 +21,23 @@ The words the app, the code and our discussions use. Definitions only.
 **Warm-up**: the mobility block that opens a Session.
 
 **Cardio Finisher**: the short cardio block that closes some Sessions.
+
+**Exercise Version**: one way to do an Exercise, such as barbell, dumbbell, machine, cable or one-arm chest press. Each version has its own history.
+
+**Machine**: the specific equipment used, named by brand and loading type, such as "Panatta, plate-loaded" or "Cybex, cable stack". The same number on two Machines is not the same load, so history and bests are kept per Machine.
+
+**Set**: one continuous effort on an Exercise, with a Set Type, a load, and reps or seconds.
+
+**Set Type**: Normal, Warm-up or Drop Set. Raising the weight from one Normal set to the next needs no special type.
+
+**Drop Set**: a Set where the weight is lowered and the work continues with no rest. It is one Set with several Drops. In French: série dégressive.
+
+**Drop**: one weight-and-reps stage inside a Drop Set.
+
+**Effort**: how close a Set came to failure: To failure, 1 left, 2 left, or 3+ left. _Avoid_: "left in tank", RIR on screen.
+
+**Pause**: seconds held inside each rep.
+
+**Timed Hold**: a Set measured in seconds instead of reps, such as a plank.
+
+**Sides**: Both sides, One side at a time, or Alternating. One-sided reps are counted per side.
