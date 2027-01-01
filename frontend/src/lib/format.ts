@@ -55,3 +55,13 @@ export function parseNumber(s: string): number | null {
   const n = parseFloat(s.replace(',', '.'))
   return Number.isFinite(n) ? n : null
 }
+
+/** Reps in reserve in plain words. */
+export function effortLabel(rir: number): string {
+  return rir === 0 ? 'To failure' : rir >= 3 ? '3+ left' : `${rir} left`
+}
+
+/** Adds a step to a typed number, without floating point noise ("66.75" + 0.5 is "67.25"). */
+export function nudge(value: string, by: number, min: number): string {
+  return kg(Math.max(min, (parseNumber(value) ?? 0) + by))
+}

@@ -125,6 +125,14 @@ public class ProgramSlot {
         return weightStepKg;
     }
 
+    public void setRestSeconds(Integer restSeconds) {
+        this.restSeconds = restSeconds;
+    }
+
+    public void setWeightStepKg(BigDecimal weightStepKg) {
+        this.weightStepKg = weightStepKg;
+    }
+
     public String getNotes() {
         return notes;
     }

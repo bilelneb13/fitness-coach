@@ -1,0 +1,37 @@
+/* New screens use Tailwind. Older screens still use styles.css, kept in a lower layer so utilities win. */
+@layer theme, legacy, utilities;
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-600.css';
+@import 'tailwindcss/theme.css' layer(theme);
+@import './styles.css' layer(legacy);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme {
+  --font-sans: Barlow, system-ui, sans-serif;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --color-ground: #1b181f;
+  --color-surface: #28232e;
+  --color-raised: #37313d;
+  --color-rule: #453e4c;
+  --color-ink: #f6f2f4;
+  --color-soft: #b3abba;
+  --color-accent: #ff6f52;
+  --color-accent-ink: #2a0b04;
+  --color-accent-text: #ff8f78;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer legacy {
+  :where(button, a, input, [tabindex]):focus-visible {
+    outline: 3px solid #ffb3a3;
+    outline-offset: 2px;
+  }
+}

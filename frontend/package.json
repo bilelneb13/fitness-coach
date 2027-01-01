@@ -11,14 +11,21 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/barlow": "^6.0.3",
+    "@fontsource/barlow-condensed": "^6.0.3",
+    "lucide-react": "^1.98.0",
+    "motion": "^15.1.0",
+    "radix-ui": "^1.10.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3",
     "vite": "^8.4.1",
     "vite-plugin-pwa": "^2.0.0",

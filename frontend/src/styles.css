@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --bg: #0f172a;
-  --card: #1e293b;
-  --line: #334155;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --accent: #34d399;
-  --danger: #f87171;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bg: #1b181f;
+  --card: #28232e;
+  --line: #453e4c;
+  --text: #f6f2f4;
+  --muted: #b3abba;
+  --accent: #ff8f78;
+  --danger: #ff9db0;
+  font-family: Barlow, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
@@ -48,7 +48,7 @@ button {
   padding: 0.65rem 1rem;
   cursor: pointer;
 }
-button.primary { background: var(--accent); color: #052e1c; border: none; font-weight: 600; }
+button.primary { background: #ff6f52; color: #2a0b04; border: none; font-weight: 600; }
 button.link { border: none; padding: 0; color: var(--muted); }
 button:disabled { opacity: 0.6; }
 fieldset { border: 1px solid var(--line); border-radius: 10px; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -112,26 +112,13 @@ p.together { color: #93c5fd; }
   position: sticky; bottom: 4.5rem; background: var(--bg); padding: 0.75rem 0; justify-content: flex-end; z-index: 2;
 }
 .sticky-actions button { flex: 1; }
-.block.emphasis { border-color: #fbbf24; }
-.exercise.done { border-color: #14532d; }
-.drills { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
-.drills li { display: flex; flex-direction: column; }
-.logrow { align-items: flex-end; }
-.logrow label { font-size: 0.8rem; }
-.logrow input, .logrow select { width: 100%; font-size: 1.1rem; text-align: center; }
-.logrow button { white-space: nowrap; padding: 0.7rem 0.8rem; }
 .sheet {
-  position: fixed; inset: 0; background: rgba(2, 6, 23, 0.75); z-index: 10;
+  position: fixed; inset: 0; background: rgba(12, 10, 14, 0.78); z-index: 10;
   display: flex; align-items: flex-end; justify-content: center;
 }
 .sheet-body { width: 100%; max-width: 640px; max-height: 85dvh; overflow-y: auto; margin: 0; border-radius: 14px 14px 0 0; }
 .picklist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.3rem; }
 .picklist button { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 0.1rem; }
-.rest {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 5rem; z-index: 5; overflow: hidden;
-  background: var(--card); border-color: var(--accent); color: var(--accent); font-weight: 600; min-width: 10rem;
-}
-.rest span { position: absolute; inset: 0 auto 0 0; background: rgba(52, 211, 153, 0.15); }
 .tabs button { padding: 0.65rem 0.4rem; }
 
 /* Phase 3: food */

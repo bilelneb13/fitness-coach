@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { training, type Program, type TrainingToday } from '../../lib/training'
 import { ProgramEditor } from './ProgramEditor'
 import { ProgramSetup } from './ProgramSetup'
-import { SessionScreen } from './SessionScreen'
+import { SessionScreen } from './session/SessionScreen'
 import { TrainingHome } from './TrainingHome'
 
 type View = { kind: 'home' } | { kind: 'session'; id: string } | { kind: 'setup' } | { kind: 'edit'; program: Program }

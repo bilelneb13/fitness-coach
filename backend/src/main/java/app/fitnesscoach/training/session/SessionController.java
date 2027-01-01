@@ -7,6 +7,7 @@ import app.fitnesscoach.training.session.SessionViews.SessionView;
 import app.fitnesscoach.training.session.SessionViews.SetRequest;
 import app.fitnesscoach.training.session.SessionViews.SetUpdate;
 import app.fitnesscoach.training.session.SessionViews.SlotRequest;
+import app.fitnesscoach.training.session.SessionViews.SlotSettingsRequest;
 import app.fitnesscoach.training.session.SessionViews.StartRequest;
 import app.fitnesscoach.training.session.SessionViews.SwapRequest;
 import jakarta.validation.Valid;
@@ -95,6 +96,12 @@ public class SessionController {
     @DeleteMapping("/{id}/sets/{setId}")
     public SessionView deleteSet(CurrentMember me, @PathVariable UUID id, @PathVariable UUID setId) {
         return service.deleteSet(me.id(), id, setId);
+    }
+
+    @PutMapping("/{id}/slots/{slotId}/settings")
+    public SessionView slotSettings(CurrentMember me, @PathVariable UUID id, @PathVariable UUID slotId,
+                                    @Valid @RequestBody SlotSettingsRequest body) {
+        return service.updateSlotSettings(me.id(), id, slotId, body);
     }
 
     @PostMapping("/{id}/swaps")

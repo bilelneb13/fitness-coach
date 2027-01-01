@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { training, type Program, type TimeSlot, type TrainingToday } from '../../lib/training'
 import { blockLabel, slotLabel } from '../../lib/format'
+import { dayLabel } from '../../lib/dates'
 import { ProposalList } from './ProposalList'
 
 interface Props {
@@ -106,7 +107,7 @@ export function TrainingHome({ today, onStarted, onSetup, onEdit, onChanged }: P
           <ul className="entries sessions">
             {today.recent.map((s) => (
               <li key={s.id}>
-                <span>{s.date}</span>
+                <span>{dayLabel(s.date)}</span>
                 <span>{s.dayName}{s.together ? ' · together' : ''}</span>
                 <span className="muted small">
                   {s.setCount} sets · mobility {s.mobility ? blockLabel[s.mobility].toLowerCase() : '–'}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { humanize, nextSetDefaults, parseNumber, targetText } from './format'
+import { effortLabel, humanize, nextSetDefaults, nudge, parseNumber, targetText } from './format'
 import type { Target } from './training'
 
 const target = (weightKg: number | null, reps: number[]): Target => ({ weightKg, reps, reason: 'ADD_REPS', advice: '' })
@@ -29,6 +29,14 @@ describe('nextSetDefaults', () => {
 })
 
 describe('helpers', () => {
+  it('steps typed weights by small amounts', () => {
+    expect(nudge('66.75', 0.5, 0)).toBe('67.25')
+    expect(nudge('', 2.5, 0)).toBe('2.5')
+    expect(nudge('1', -2.5, 0)).toBe('0')
+  })
+  it('says how hard a set was', () => {
+    expect([0, 2, 4].map(effortLabel)).toEqual(['To failure', '2 left', '3+ left'])
+  })
   it('humanizes enums', () => {
     expect(humanize('HORIZONTAL_PUSH')).toBe('Horizontal push')
   })
