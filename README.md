@@ -70,7 +70,7 @@ Sharing is off by default. The rules are covered by `BodyDataAccessPolicyTest` (
 | Program import from pasted text, with name matching to the library | `ProgramTextParser`, `ExerciseNames` |
 | Improvement proposals (weekly volume per muscle, push/pull balance, rep ranges, stalled lifts), accepted one at a time | `training/proposal/ProgramAnalyzer.java` |
 | Double progression targets for the next session | `training/session/DoubleProgression.java` |
-| Mobility warm-up and cardio finisher with minimum versions; never miss twice | `WarmupPlanner`, `NeverMissTwice` |
+| Warm-up, stretching and cardio finisher with short versions; never miss twice | `routine/`, `CardioPlanner`, `NeverMissTwice` |
 | Morning check-in: sleep hours and quality, steps, creatine and caffeine | `checkin/` |
 
 All numbers (targets, volumes, streaks, the caffeine cutoff) are deterministic code with unit tests;
