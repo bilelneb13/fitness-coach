@@ -8,7 +8,7 @@ import app.fitnesscoach.training.session.SessionViews.MachineChoiceRequest;
 import app.fitnesscoach.training.session.SessionViews.SessionSummary;
 import app.fitnesscoach.training.session.SessionViews.SessionView;
 import app.fitnesscoach.training.session.SessionViews.SetRequest;
-import app.fitnesscoach.training.session.SessionViews.SlotRequest;
+import app.fitnesscoach.training.session.SessionViews.LastMealRequest;
 import app.fitnesscoach.training.session.SessionViews.SlotSettingsRequest;
 import app.fitnesscoach.training.session.SessionViews.StartRequest;
 import app.fitnesscoach.training.session.SessionViews.SwapRequest;
@@ -69,9 +69,9 @@ public class SessionController {
         return service.finish(me.id(), id);
     }
 
-    @PutMapping("/{id}/time-slot")
-    public SessionView timeSlot(CurrentMember me, @PathVariable UUID id, @Valid @RequestBody SlotRequest body) {
-        return service.setTimeSlot(me.id(), id, body.timeSlot());
+    @PutMapping("/{id}/last-meal")
+    public SessionView lastMeal(CurrentMember me, @PathVariable UUID id, @Valid @RequestBody LastMealRequest body) {
+        return service.setLastMeal(me.id(), id, body.lastMeal());
     }
 
     @PostMapping("/{id}/together")

@@ -2,6 +2,8 @@
 import { request } from './api'
 
 export type TimeSlot = 'FASTED_MORNING' | 'AFTER_BREAKFAST' | 'EVENING'
+export type DayPart = 'MORNING' | 'AFTERNOON' | 'EVENING'
+export type LastMeal = 'FASTED' | 'ONE_HOUR' | 'TWO_HOURS' | 'THREE_HOURS'
 export type BlockStatus = 'DONE' | 'MINIMUM' | 'SKIPPED'
 export type Block = 'MOBILITY' | 'CARDIO'
 export type HabitState = 'ON_TRACK' | 'MISSED_ONCE' | 'MISSED_TWICE'
@@ -20,6 +22,8 @@ export interface Exercise {
   custom: boolean
   /** True when the app has photos of it. */
   photo: boolean
+  /** Held for time: its reps are seconds. */
+  timed: boolean
   aliases: string[]
 }
 
@@ -200,6 +204,29 @@ export interface SessionExercise {
   machine: Machine | null
   /** The last session on another machine, a guide only. */
   elsewhere: { date: string; machineName: string | null; sets: SetView[] } | null
+  /** Next to an earlier session on the same machine, once a set is logged. */
+  comparison: Comparison | null
+}
+
+export type MetricKind = 'STRENGTH' | 'TOP_WEIGHT' | 'TOTAL_REPS' | 'TOTAL_HOLD' | 'TOTAL_WEIGHT' | 'AVERAGE_REST' | 'TIME'
+
+export interface Metric {
+  kind: MetricKind
+  before: number
+  now: number
+  /** Null when more or less is neither good nor bad. */
+  change: 'BETTER' | 'SAME' | 'LOWER' | null
+}
+
+export interface Comparison {
+  date: string
+  dayPart: DayPart
+  lastMeal: LastMeal | null
+  sameConditions: boolean
+  verdict: 'BETTER' | 'SAME' | 'MIXED' | 'LOWER'
+  headline: string
+  detail: string
+  metrics: Metric[]
 }
 
 export type Phase = 'BEFORE' | 'AFTER'
@@ -242,6 +269,8 @@ export interface Session {
   dayName: string
   programDayId: string | null
   timeSlot: TimeSlot
+  dayPart: DayPart
+  lastMeal: LastMeal | null
   finished: boolean
   startedAt: string
   finishedAt: string | null
@@ -372,7 +401,7 @@ export const training = {
   sessions: (from: string, to: string) => request<SessionSummary[]>('GET', `/api/sessions?from=${from}&to=${to}`),
   finish: (id: string) => request<Session>('POST', `/api/sessions/${id}/finish`),
   discard: (id: string) => request<void>('DELETE', `/api/sessions/${id}`),
-  setTimeSlot: (id: string, timeSlot: TimeSlot) => request<Session>('PUT', `/api/sessions/${id}/time-slot`, { timeSlot }),
+  setLastMeal: (id: string, lastMeal: LastMeal) => request<Session>('PUT', `/api/sessions/${id}/last-meal`, { lastMeal }),
   trainTogether: (id: string) => request<Session>('POST', `/api/sessions/${id}/together`),
   setBlocks: (id: string, blocks: { mobility?: BlockStatus; stretching?: BlockStatus; cardio?: BlockStatus }) =>
     request<Session>('PUT', `/api/sessions/${id}/blocks`, blocks),

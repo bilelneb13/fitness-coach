@@ -4,7 +4,7 @@ import type { Exercise } from './training'
 
 const ex = (id: string, primaryMuscle: string, more: Partial<Exercise> = {}): Exercise => ({
   id, name: id.replace(/-/g, ' '), primaryMuscle, part: null, secondaryMuscles: [], pattern: 'CORE', equipment: 'CABLE',
-  compound: false, custom: false, photo: false, aliases: [], ...more,
+  compound: false, custom: false, photo: false, timed: false, aliases: [], ...more,
 })
 const all = [
   ex('triceps-pushdown', 'TRICEPS', { part: 'TRICEPS_OUTER_HEAD', aliases: ['rope pushdown'] }),

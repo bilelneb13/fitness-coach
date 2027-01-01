@@ -40,6 +40,8 @@ The words the app, the code and our discussions use. Definitions only.
 
 **Training Conditions**: the time of day of a Session and how long ago the person last ate, such as "Morning, fasted". Used to compare Sessions done in similar conditions.
 
+**Comparison**: an Exercise today next to an earlier Session on the same Machine, in similar Training Conditions when there is one. It covers strength, total reps, total weight, Rest and time. Better in any one, without a clear drop in strength, is progress.
+
 **Cardio Finisher**: the short cardio block that closes some Sessions.
 
 **Exercise Version**: one way to do an Exercise, such as barbell, dumbbell, machine, cable or one-arm chest press. Each version has its own history.

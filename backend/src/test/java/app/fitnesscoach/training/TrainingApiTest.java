@@ -210,6 +210,42 @@ class TrainingApiTest extends ApiTestSupport {
     }
 
     @Test
+    void comparesWithTheLastSessionInTheSameConditions() throws Exception {
+        String program = adoptUpperLower(partner);
+        String day = JsonPath.read(program, "$.days[0].id");
+        String slot = JsonPath.read(program, "$.days[0].slots[1].id");
+
+        String fasted = JsonPath.read(start(partner, day, null), "$.id");
+        putJson(partner, "/api/sessions/" + fasted + "/last-meal", "{\"lastMeal\":\"FASTED\"}")
+                .andExpect(jsonPath("$.lastMeal").value("FASTED")).andExpect(jsonPath("$.dayPart").value("EVENING"));
+        logSet(partner, fasted, slot, "lat-pulldown", 40, 8);
+        finish(partner, fasted);
+        String fed = JsonPath.read(start(partner, day, null), "$.id");
+        putJson(partner, "/api/sessions/" + fed + "/last-meal", "{\"lastMeal\":\"TWO_HOURS\"}").andExpect(status().isOk());
+        logSet(partner, fed, slot, "lat-pulldown", 50, 8);
+        finish(partner, fed);
+
+        String now = JsonPath.read(start(partner, day, null), "$.id");
+        putJson(partner, "/api/sessions/" + now + "/last-meal", "{\"lastMeal\":\"FASTED\"}")
+                .andExpect(jsonPath("$.exercises[1].comparison").value(nullValue()));
+        logSet(partner, now, slot, "lat-pulldown", 45, 8);
+        mvc.perform(get("/api/sessions/" + now).session(partner.http()))
+                .andExpect(jsonPath("$.exercises[1].comparison.verdict").value("BETTER"))
+                .andExpect(jsonPath("$.exercises[1].comparison.sameConditions").value(true))
+                .andExpect(jsonPath("$.exercises[1].comparison.lastMeal").value("FASTED"));
+        putJson(partner, "/api/sessions/" + now + "/last-meal", "{\"lastMeal\":\"THREE_HOURS\"}")
+                .andExpect(jsonPath("$.exercises[1].comparison.verdict").value("LOWER"));
+        finish(partner, now);
+
+        // An earlier workout is never compared with a later one, and other conditions are said.
+        mvc.perform(get("/api/sessions/" + fed).session(partner.http()))
+                .andExpect(jsonPath("$.exercises[1].comparison.sameConditions").value(false))
+                .andExpect(jsonPath("$.exercises[1].comparison.verdict").value("BETTER"));
+        mvc.perform(get("/api/sessions/" + fasted).session(partner.http()))
+                .andExpect(jsonPath("$.exercises[1].comparison").value(nullValue()));
+    }
+
+    @Test
     void swapKeepsEachExercisesHistoryAndTheSlotRemembers() throws Exception {
         String program = adoptUpperLower(partner);
         String day = JsonPath.read(program, "$.days[0].id");
