@@ -132,6 +132,11 @@ export function ProgramForm({ initial, saveLabel, onSave, onCancel }: Props) {
       </div>
       {picking && (
         <ExercisePicker
+          change={picking.slot != null}
+          startMuscle={picking.slot == null ? undefined : draft.days[picking.day].slots[picking.slot].exercise?.primaryMuscle}
+          startQuery={picking.slot == null ? undefined : draft.days[picking.day].slots[picking.slot].exercise ? undefined : draft.days[picking.day].slots[picking.slot].typedName}
+          inUse={draft.days.flatMap((d) => d.slots).flatMap((s) => s.exercise?.id ?? [])}
+          inUseLabel="In your program"
           onClose={() => setPicking(null)}
           onPick={(e) => {
             if (picking.slot == null) {

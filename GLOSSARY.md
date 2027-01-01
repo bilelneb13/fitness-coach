@@ -12,6 +12,10 @@ The words the app, the code and our discussions use. Definitions only.
 
 **Exercise**: a movement in the library, described independently of any Program.
 
+**Muscle Group**: a muscle a person picks to find Exercises, such as Triceps or Back. An Exercise belongs to the group of its main muscle, and is also listed under muscles it works less.
+
+**Muscle Part**: the part of a Muscle Group an Exercise emphasises, such as the long head of the triceps. Only parts with evidence that the choice of exercise matters are offered. _Avoid_: "isolates".
+
 **Exercise Details**: what helps a person do an Exercise well: start and finish photos, steps, muscles worked and common mistakes.
 
 **Session**: one workout a person does on a date, usually from a Program Day. Shown as a list of exercises.
@@ -50,7 +54,7 @@ The words the app, the code and our discussions use. Definitions only.
 
 **Drop**: one weight-and-reps stage inside a Drop Set.
 
-**Effort**: how close a Set came to failure: To failure, 1 left, 2 left, or 3+ left. _Avoid_: "left in tank", RIR on screen.
+**Effort**: how close a Set came to failure: To failure, 1 rep left, 2 reps left, or 3+ reps left. _Avoid_: "left in tank", RIR on screen.
 
 **Pause**: seconds held inside each rep.
 

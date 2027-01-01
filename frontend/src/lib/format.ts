@@ -21,7 +21,7 @@ export const muscleLabel: Record<string, string> = {
 
 export const patterns = [
   'HORIZONTAL_PUSH', 'VERTICAL_PUSH', 'CHEST_FLY', 'LATERAL_RAISE', 'ELBOW_EXTENSION', 'HORIZONTAL_PULL',
-  'VERTICAL_PULL', 'REAR_DELT_FLY', 'ELBOW_FLEXION', 'SQUAT', 'HINGE', 'LUNGE', 'HIP_THRUST', 'KNEE_EXTENSION',
+  'VERTICAL_PULL', 'REAR_DELT_FLY', 'ELBOW_FLEXION', 'SHRUG', 'WRIST', 'SQUAT', 'HINGE', 'LUNGE', 'HIP_THRUST', 'KNEE_EXTENSION',
   'KNEE_FLEXION', 'HIP_ADDUCTION', 'CALF_RAISE', 'CORE', 'CARRY',
 ]
 
@@ -29,8 +29,14 @@ export const equipment = ['BARBELL', 'EZ_BAR', 'DUMBBELL', 'MACHINE', 'CABLE', '
 
 /** HORIZONTAL_PUSH -> Horizontal push */
 export function humanize(enumValue: string): string {
+  if (enumValue === 'EZ_BAR') return 'EZ bar'
   const s = enumValue.toLowerCase().replace(/_/g, ' ')
   return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+/** "Triceps, EZ bar" */
+export function muscleAndEquipment(e: { primaryMuscle: string; equipment: string }): string {
+  return `${muscleLabel[e.primaryMuscle]}, ${humanize(e.equipment).replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase())}`
 }
 
 export function kg(n: number | null | undefined): string {

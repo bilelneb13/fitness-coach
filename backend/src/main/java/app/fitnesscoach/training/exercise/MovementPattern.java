@@ -11,6 +11,8 @@ public enum MovementPattern {
     VERTICAL_PULL(Region.PULL),
     REAR_DELT_FLY(Region.PULL),
     ELBOW_FLEXION(Region.PULL),
+    SHRUG(Region.PULL),
+    WRIST(Region.PULL),
     SQUAT(Region.LOWER),
     HINGE(Region.LOWER),
     LUNGE(Region.LOWER),

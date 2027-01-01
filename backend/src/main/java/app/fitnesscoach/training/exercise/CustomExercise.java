@@ -66,6 +66,7 @@ public class CustomExercise {
                  CARRY -> true;
             default -> false;
         };
-        return new Exercise(id, name, primaryMuscle, List.of(), pattern, equipment, compound, true, List.of());
+        return new Exercise(id, name, primaryMuscle, null, List.of(), pattern, equipment, compound, true, false,
+                List.of());
     }
 }

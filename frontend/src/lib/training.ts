@@ -11,6 +11,8 @@ export interface Exercise {
   id: string
   name: string
   primaryMuscle: string
+  /** The part of the primary muscle it emphasises, such as UPPER_CHEST. */
+  part: string | null
   secondaryMuscles: string[]
   pattern: string
   equipment: string
