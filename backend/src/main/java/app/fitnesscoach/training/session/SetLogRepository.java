@@ -1,6 +1,7 @@
 package app.fitnesscoach.training.session;
 
 import java.time.LocalDate;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
@@ -34,6 +35,14 @@ public interface SetLogRepository extends JpaRepository<SetLog, UUID> {
             order by s.date desc, s.finishedAt desc, l.loggedAt desc
             """)
     List<SetLog> newestSets(UUID memberId, String exerciseId, Pageable page);
+
+    /** This member's sets of one exercise in the sessions finished before a moment. */
+    @Query("""
+            select l from SetLog l, WorkoutSession s
+            where l.sessionId = s.id and s.memberId = :memberId and s.finishedAt < :before
+              and l.exerciseId = :exerciseId
+            """)
+    List<SetLog> setsBefore(UUID memberId, String exerciseId, Instant before);
 
     /** Every working set in reps this member logged on a machine. */
     @Query("""

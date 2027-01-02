@@ -7,11 +7,13 @@ interface Props {
   sets: SetView[]
   index: number
   editing: boolean
+  /** It beat every session before. */
+  best?: boolean
   onEdit: () => void
 }
 
 /** One logged set with the rest before it. Tapping it opens it for a correction. */
-export function LoggedSet({ sets, index, editing, onEdit }: Props) {
+export function LoggedSet({ sets, index, editing, best = false, onEdit }: Props) {
   const set = sets[index]
   const name = set.type === 'WARM_UP' ? 'Warm-up' : `Set ${sets.slice(0, index + 1).filter((x) => x.type !== 'WARM_UP').length}`
   const rested = set.restSeconds != null && clock(set.restSeconds)
@@ -33,7 +35,10 @@ export function LoggedSet({ sets, index, editing, onEdit }: Props) {
           </span>
           {setNotes(set) && <span className="block text-sm text-soft first-letter:uppercase">{setNotes(set)}</span>}
         </span>
-        <span className="text-sm text-soft">{set.rir == null ? '' : effortLabel(set.rir)}</span>
+        <span className="text-right text-sm text-soft">
+          {best && <span className="block font-semibold text-accent-text">New best</span>}
+          {set.rir != null && effortLabel(set.rir)}
+        </span>
       </button>
     </>
   )

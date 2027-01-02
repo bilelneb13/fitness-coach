@@ -34,8 +34,8 @@ const pending = (e: Exercise, machine: Machine | null): SessionExercise => {
   return {
     slotId: null, exercise: e, plannedExercise: null, swapped: false, sets: 3, repMin, repMax: timed ? 60 : 12,
     restSeconds: null, weightStepKg: machine?.stepKg ?? 2.5,
-    target: { weightKg: null, reps: [repMin, repMin, repMin], reason: 'FIRST_TIME', advice: '' },
-    lastTime: null, slotLastTime: null, logged: [], timed, machine, elsewhere: null, comparison: null,
+    target: { weightKg: null, weights: [], reps: [repMin, repMin, repMin], reason: 'FIRST_TIME', advice: '' },
+    lastTime: null, slotLastTime: null, logged: [], timed, machine, elsewhere: null, comparison: null, next: null, bestSetId: null,
   }
 }
 

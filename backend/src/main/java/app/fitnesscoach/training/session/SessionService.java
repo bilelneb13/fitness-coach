@@ -556,6 +556,25 @@ public class SessionService {
                 : DoubleProgression.next(sets, min, max, step, done);
     }
 
+    /** The target that follows from a finished session. Null when the exercise was done again since on this machine. */
+    private DoubleProgression.Target nextTarget(Member me, WorkoutSession session, Exercise e, UUID machineId,
+                                                List<SetView> done, int count, int min, int max, BigDecimal step) {
+        List<SetView> here = done.stream()
+                .filter(s -> s.type() != SetType.WARM_UP && Objects.equals(s.machineId(), machineId)).toList();
+        if (!session.isFinished() || here.isEmpty()) {
+            return null;
+        }
+        boolean newest = sets.sessionsOnMachine(me.getId(), e.id(),
+                        Objects.requireNonNullElse(machineId, SetLogRepository.NO_MACHINE), SetLogRepository.NO_MACHINE,
+                        PageRequest.of(0, 1)).stream().anyMatch(s -> s.getId().equals(session.getId()));
+        return newest ? target(e, count, min, max, step, Optional.of(new LastTime(session.getDate(), e.name(), here))) : null;
+    }
+
+    private UUID newBest(Member me, WorkoutSession session, Exercise e, List<SetView> done) {
+        return !session.isFinished() || done.isEmpty() ? null : SessionTotals.newBest(e, done,
+                sets.setsBefore(me.getId(), e.id(), session.getFinishedAt()).stream().map(SessionService::setView).toList());
+    }
+
     /** What double progression builds on: reps, or seconds for exercises that are timed. */
     private static List<LoggedSet> progressionSets(Exercise e, Optional<LastTime> last) {
         return last.map(l -> l.sets().stream()
@@ -611,7 +630,9 @@ public class SessionService {
                     last.orElse(null), slotLast, slotSets, done.timed(),
                     machine == null ? null : machines.view(me.getId(), machine),
                     last.isPresent() ? null : elsewhere(me, done.id(), session.getId()),
-                    comparison(me, session, done, machineId, slotSets, logged)));
+                    comparison(me, session, done, machineId, slotSets, logged),
+                    nextTarget(me, session, done, machineId, slotSets, slot.getSets(), slot.getRepMin(), slot.getRepMax(), step),
+                    newBest(me, session, done, slotSets)));
         }
         // Exercises added on the spot, and those that have left the program since.
         Set<UUID> shown = exercises.stream().flatMap(e -> e.logged().stream()).map(SetView::id)
@@ -634,7 +655,8 @@ public class SessionService {
                         step, target, last.orElse(null), null, list, e.timed(),
                         machine == null ? null : machines.view(me.getId(), machine),
                         last.isPresent() ? null : elsewhere(me, id, session.getId()),
-                        comparison(me, session, e, machineId, list, logged)));
+                        comparison(me, session, e, machineId, list, logged),
+                        nextTarget(me, session, e, machineId, list, 3, min, max, step), newBest(me, session, e, list)));
             }
         });
 
@@ -657,7 +679,8 @@ public class SessionService {
                 new RoutineBlock(routinePlan(session, area, Phase.BEFORE), session.getMobilityStatus()),
                 new RoutineBlock(routinePlan(session, area, Phase.AFTER), session.getStretchingStatus()),
                 new CardioBlock(session.isCardioPlanned(), CardioPlanner.cardio(), session.getCardioStatus()),
-                exercises);
+                exercises, session.isFinished() ? Math.round(exercises.stream()
+                        .mapToDouble(e -> SessionTotals.weightMoved(e.exercise(), e.logged())).sum()) : 0);
     }
 
     /** The area picked for this session, or the one its exercises train. Together, both workouts count. */

@@ -11,8 +11,8 @@ const set = (over: Partial<SetView> = {}): SetView => ({
 const exercise = (over: Partial<SessionExercise> = {}): SessionExercise => ({
   slotId: 'x', exercise: { id: 'lat-pulldown' } as SessionExercise['exercise'], plannedExercise: null, swapped: false,
   sets: 3, repMin: 8, repMax: 12, restSeconds: 120, weightStepKg: 5,
-  target: { weightKg: 65, reps: [9, 8, 8], reason: 'ADD_REPS', advice: '' }, lastTime: null, slotLastTime: null, logged: [],
-  timed: false, elsewhere: null, comparison: null,
+  target: { weightKg: 65, weights: [65, 65, 65], reps: [9, 8, 8], reason: 'ADD_REPS', advice: '' }, lastTime: null, slotLastTime: null, logged: [],
+  timed: false, elsewhere: null, comparison: null, next: null, bestSetId: null,
   machine: { id: 'm', exerciseId: 'lat-pulldown', brand: 'Panatta', loading: 'CABLE_STACK', stepKg: 5, addonsKg: [1.75, 3.5], seatNote: null },
   ...over,
 })
@@ -52,7 +52,7 @@ describe('draftFor', () => {
     expect(next).toMatchObject({ type: 'NORMAL', sides: 'ONE_SIDE', pause: 2, stages: [{ weight: '66.75', addons: [1.75], reps: '8' }] })
   })
   it('counts seconds for timed exercises', () => {
-    const d = draftFor(exercise({ timed: true, target: { weightKg: 0, reps: [40, 35], reason: 'ADD_REPS', advice: '' } }), null)
+    const d = draftFor(exercise({ timed: true, target: { weightKg: 0, weights: [0, 0], reps: [40, 35], reason: 'ADD_REPS', advice: '' } }), null)
     expect(d.hold).toBe('40')
   })
   it('opens a drop set for correction with its drops', () => {

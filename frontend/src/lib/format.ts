@@ -40,6 +40,9 @@ export function kg(n: number | null | undefined): string {
 
 /** "40 kg × 12, 11, 10" or "8, 8, 8 reps" when there is no weight yet. Timed exercises count seconds. */
 export function targetText(t: Target, timed = false): string {
+  if (t.weights.some((w) => w !== t.weights[0])) {
+    return t.weights.map((w, i) => `${kg(w)} × ${t.reps[i]}`).join(', ') + (timed ? ' s' : '')
+  }
   const reps = t.reps.every((r) => r === t.reps[0]) ? `${t.reps.length} × ${t.reps[0]}` : t.reps.join(', ')
   if (timed) return `${t.weightKg ? `${kg(t.weightKg)} kg, ` : ''}${reps} s`
   return t.weightKg == null ? `${reps} reps` : `${kg(t.weightKg)} kg × ${reps}`
@@ -48,7 +51,11 @@ export function targetText(t: Target, timed = false): string {
 /** What to prefill for the next set: the target for that set number, else the last logged set. */
 export function nextSetDefaults(t: Target, loggedCount: number, lastLogged?: { weightKg: number; reps: number }) {
   const reps = t.reps[loggedCount] ?? lastLogged?.reps ?? t.reps[t.reps.length - 1]
-  const weight = lastLogged?.weightKg ?? t.weightKg
+  // Follows the steps between the planned sets, from the weight really used in the last one.
+  const planned = t.weights[loggedCount]
+  const before = t.weights[loggedCount - 1]
+  const step = planned != null && before != null ? planned - before : 0
+  const weight = lastLogged ? lastLogged.weightKg + step : planned ?? t.weightKg
   return { weight: weight == null ? '' : kg(weight), reps: String(reps) }
 }
 

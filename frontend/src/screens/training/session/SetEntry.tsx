@@ -7,6 +7,7 @@ import {
   draftFor, nextDrop, optionsText, platesText, setsDone, toDetails, toggleAddon, typeWeight, weightParts, type Draft, type Stage,
 } from '../../../lib/sets'
 import type { SessionExercise, SetDetails, SetView, SlotSettings } from '../../../lib/training'
+import { HoldTimer } from './HoldTimer'
 import { SetOptionsSheet } from './SetOptionsSheet'
 
 interface Props {
@@ -112,6 +113,9 @@ export function SetEntry({ ex, editing, guide, onSubmit, onDelete, onCancelEdit,
           <Count label="reps right" unit="right" value={draft.otherReps} big={big} onChange={(otherReps) => change({ otherReps })}
             onStep={(dir) => change({ otherReps: nudge(draft.otherReps!, dir, 0) })} />
         </div>
+      )}
+      {draft.hold != null && !editing && (
+        <HoldTimer key={key} goal={Number(draft.hold) || 0} onStop={(s) => change({ hold: String(s) })} />
       )}
       {plates && <div className="text-sm text-soft">{plates}</div>}
 

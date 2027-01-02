@@ -103,12 +103,14 @@ public final class SessionViews {
     /**
      * One exercise in the session. {@code lastTime} is this exercise's own last session on the same machine;
      * {@code slotLastTime} is the last time this program slot was trained with a different exercise (after a swap).
+     * Once the session is finished, {@code next} is the target that follows from it, unless the exercise was done again
+     * since, and {@code bestSetId} is the set that beat every session before.
      */
     public record SessionExercise(UUID slotId, Exercise exercise, Exercise plannedExercise, boolean swapped,
                                   int sets, int repMin, int repMax, Integer restSeconds,
                                   BigDecimal weightStepKg, Target target,
                                   LastTime lastTime, LastTime slotLastTime, List<SetView> logged, boolean timed,
-                                  MachineView machine, ElsewhereView elsewhere, ComparisonView comparison) {
+                                  MachineView machine, ElsewhereView elsewhere, ComparisonView comparison, Target next, UUID bestSetId) {
     }
 
     /** @param reps null when the drill is done for time; {@code seconds} is the whole drill, both sides */
@@ -133,7 +135,7 @@ public final class SessionViews {
                               DayPart dayPart, LastMeal lastMeal, boolean finished, Instant startedAt, Instant finishedAt, Block leadWith,
                               TogetherView together, Area area, RoutineBlock mobility, RoutineBlock stretching,
                               CardioBlock cardio,
-                              List<SessionExercise> exercises) {
+                              List<SessionExercise> exercises, long totalWeightKg) {
     }
 
     public record SessionSummary(UUID id, LocalDate date, String dayName, TimeSlot timeSlot, boolean finished,

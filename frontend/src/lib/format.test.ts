@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { effortLabel, muscleAndEquipment, humanize, nextSetDefaults, nudge, parseNumber, targetText } from './format'
 import type { Target } from './training'
 
-const target = (weightKg: number | null, reps: number[]): Target => ({ weightKg, reps, reason: 'ADD_REPS', advice: '' })
+const target = (weightKg: number | null, reps: number[]): Target => ({ weightKg, weights: weightKg == null ? [] : reps.map(() => weightKg), reps, reason: 'ADD_REPS', advice: '' })
 
 describe('targetText', () => {
   it('collapses equal reps', () => {
@@ -22,6 +22,13 @@ describe('nextSetDefaults', () => {
   })
   it('keeps the weight actually used in the last set', () => {
     expect(nextSetDefaults(target(40, [12, 11, 10]), 1, { weightKg: 37.5, reps: 12 })).toEqual({ weight: '37.5', reps: '11' })
+  })
+  it('follows a plan with a weight per set, from the weight really used', () => {
+    const t = { ...target(60, [8, 8, 10]), weights: [42.5, 52.5, 60] }
+    expect(targetText(t)).toBe('42.5 × 8, 52.5 × 8, 60 × 10')
+    expect(nextSetDefaults(t, 0)).toEqual({ weight: '42.5', reps: '8' })
+    expect(nextSetDefaults(t, 1, { weightKg: 42.5, reps: 8 }).weight).toBe('52.5')
+    expect(nextSetDefaults(t, 1, { weightKg: 45, reps: 8 }).weight).toBe('55')
   })
   it('repeats the last set after the planned ones', () => {
     expect(nextSetDefaults(target(40, [12]), 3, { weightKg: 40, reps: 9 })).toEqual({ weight: '40', reps: '9' })
