@@ -1,20 +1,22 @@
 import { useEffect, useState } from 'react'
 import { training, type Program, type SessionSummary, type TimeSlot, type TrainingToday } from '../../lib/training'
-import { blockLabel, slotLabel } from '../../lib/format'
+import { slotLabel } from '../../lib/format'
 import { dayLabel } from '../../lib/dates'
-import { Trash2 } from 'lucide-react'
+import { ChevronRight, Trash2 } from 'lucide-react'
 import { ConfirmSheet } from '../../components/ui/ConfirmSheet'
 import { ProposalList } from './ProposalList'
 
 interface Props {
   today: TrainingToday
   onStarted: (sessionId: string) => void
+  /** Opens a past workout. */
+  onOpen: (sessionId: string) => void
   onSetup: () => void
   onEdit: (p: Program) => void
   onChanged: () => void
 }
 
-export function TrainingHome({ today, onStarted, onSetup, onEdit, onChanged }: Props) {
+export function TrainingHome({ today, onStarted, onOpen, onSetup, onEdit, onChanged }: Props) {
   const [dayId, setDayId] = useState(today.nextDayId ?? '')
   const [slot, setSlot] = useState<TimeSlot>(today.defaultTimeSlot)
   const [program, setProgram] = useState<Program | null>(null)
@@ -122,17 +124,18 @@ export function TrainingHome({ today, onStarted, onSetup, onEdit, onChanged }: P
             <h2>Recent</h2>
             <span className="muted small">Deleting is in beta</span>
           </div>
-          <ul className="entries sessions">
+          <ul className="m-0 flex list-none flex-col p-0">
             {today.recent.map((s) => (
-              <li key={s.id}>
-                <span>{dayLabel(s.date)}</span>
-                <span>{s.dayName}{s.together ? ' · together' : ''}</span>
-                <span className="muted small">
-                  {s.setCount} sets · mobility {s.mobility ? blockLabel[s.mobility].toLowerCase() : '–'}
-                  {s.cardioPlanned ? ` · cardio ${s.cardio ? blockLabel[s.cardio].toLowerCase() : '–'}` : ''}
-                </span>
+              <li key={s.id} className="flex items-center gap-1 border-0 border-b border-rule last:border-b-0">
+                <button type="button" onClick={() => onOpen(s.id)} className="flex min-h-15 min-w-0 flex-1 items-center gap-2 border-0 bg-transparent px-0 py-2 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{s.dayName}{s.together ? ', together' : ''}</span>
+                    <span className="block text-sm text-soft">{dayLabel(s.date)}, {s.setCount} {s.setCount === 1 ? 'set' : 'sets'}</span>
+                  </span>
+                  <ChevronRight size={18} aria-hidden className="shrink-0 text-soft" />
+                </button>
                 <button type="button" aria-label={`Delete ${s.dayName}, ${dayLabel(s.date)}`} onClick={() => { setDeleteError(null); setDeleting(s) }}
-                  className="col-start-3 row-span-2 row-start-1 grid size-11 place-items-center self-center rounded-full border-0 bg-transparent p-0 text-soft">
+                  className="grid size-11 shrink-0 place-items-center rounded-full border-0 bg-transparent p-0 text-soft">
                   <Trash2 size={18} aria-hidden />
                 </button>
               </li>

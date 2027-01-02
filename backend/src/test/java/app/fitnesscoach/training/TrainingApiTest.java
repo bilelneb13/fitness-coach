@@ -437,6 +437,32 @@ class TrainingApiTest extends ApiTestSupport {
     }
 
     @Test
+    void aFinishedWorkoutShowsWhatWasDoneAfterTheProgramChanged() throws Exception {
+        String program = adoptUpperLower(partner);
+        String day = JsonPath.read(program, "$.days[0].id");
+        String slot0 = JsonPath.read(program, "$.days[0].slots[0].id");
+        String slot1 = JsonPath.read(program, "$.days[0].slots[1].id");
+        String second = JsonPath.read(program, "$.days[0].slots[1].exercise.id");
+        String s = JsonPath.read(start(partner, day, null), "$.id");
+        logSet(partner, s, slot0, "dumbbell-bench-press", 20, 10);
+        logSet(partner, s, slot1, second, 40, 9);
+        postJson(partner, "/api/sessions/" + s + "/finish", null).andExpect(status().isOk());
+
+        // One slot gets another exercise, and the other leaves the program.
+        putJson(partner, "/api/programs/" + JsonPath.read(program, "$.id"), """
+                {"name":"Mine","days":[{"id":"%s","name":"Upper","cardioFinisher":false,"slots":[
+                  {"id":"%s","exerciseId":"machine-chest-press","sets":3,"repMin":8,"repMax":12}]}]}
+                """.formatted(day, slot0)).andExpect(status().isOk());
+
+        mvc.perform(get("/api/sessions/" + s).session(partner.http())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercises", hasSize(2)))
+                .andExpect(jsonPath("$.exercises[0].exercise.id").value("dumbbell-bench-press"))
+                .andExpect(jsonPath("$.exercises[0].logged[0].reps").value(10))
+                .andExpect(jsonPath("$.exercises[1].exercise.id").value(second))
+                .andExpect(jsonPath("$.exercises[1].logged[0].reps").value(9));
+    }
+
+    @Test
     void restTakenAndExerciseSettingsAreKept() throws Exception {
         String program = adoptUpperLower(partner);
         String day = JsonPath.read(program, "$.days[0].id");

@@ -46,6 +46,7 @@ export function TrainingTab() {
       return (
         <TrainingHome
           today={today}
+          onOpen={(id) => { setView({ kind: 'session', id }); window.scrollTo(0, 0) }}
           onStarted={(id) => setView({ kind: 'session', id })}
           onSetup={() => setView({ kind: 'setup' })}
           onEdit={(program) => setView({ kind: 'edit', program })}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Plus } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Plus } from 'lucide-react'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { Button } from '../../../components/ui/Button'
 import { Chip } from '../../../components/ui/Chip'
@@ -14,6 +14,7 @@ import {
 import { ExercisePicker } from '../ExercisePicker'
 import { BlockRow } from './BlockRow'
 import { ExerciseRow } from './ExerciseRow'
+import { FinishedExercise } from './FinishedExercise'
 import { RestBar } from './RestBar'
 import { RoutineRow } from './RoutineRow'
 import { WorkoutSummary } from './WorkoutSummary'
@@ -153,8 +154,8 @@ export function SessionScreen({ id, onDone }: Props) {
 
   const { cardio } = session
   const cardioRow = cardio.planned && (
-    <BlockRow title="Cardio finisher" summary={`${cardio.plan.fullMinutes} min`}
-      lead={session.leadWith === 'CARDIO'} status={cardio.status}
+    <BlockRow title="Cardio finisher" summary={cardio.status || !session.finished ? `${cardio.plan.fullMinutes} min` : 'Not done'}
+      lead={session.leadWith === 'CARDIO' && !session.finished} status={cardio.status}
       fullLabel={`Done, ${cardio.plan.fullMinutes} min`} minimumLabel={`Short, ${cardio.plan.minimumMinutes} min`}
       onSet={(s: BlockStatus) => run(() => training.setBlocks(session.id, { cardio: s }))}>
       <p className="m-0">{cardio.plan.options.join(', ')}. {cardio.plan.guidance}</p>
@@ -168,6 +169,9 @@ export function SessionScreen({ id, onDone }: Props) {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
         <section className={`flex flex-col gap-2.5 ${resting ? 'pb-24' : ''}`}>
+          {session.finished && (
+            <Button look="text" className="-mb-2 self-start" onClick={onDone}><ChevronLeft size={18} aria-hidden /> Back to Train</Button>
+          )}
           <div className="flex items-start justify-between gap-3 px-1">
             <div>
               <h1 className="m-0 font-display text-[34px] font-semibold leading-none">{session.dayName}</h1>
@@ -201,7 +205,7 @@ export function SessionScreen({ id, onDone }: Props) {
               The warm-up and cardio count for both of you.
             </p>
           )}
-          {session.leadWith && (
+          {session.leadWith && !session.finished && (
             <p className="m-0 px-1 text-sm">
               {session.leadWith === 'CARDIO'
                 ? 'Cardio was skipped twice in a row, so today starts with it. 5 easy minutes is enough.'
@@ -210,9 +214,13 @@ export function SessionScreen({ id, onDone }: Props) {
           )}
 
           {session.leadWith === 'CARDIO' && cardioRow}
-          <RoutineRow session={session} phase="BEFORE" lead={session.leadWith === 'MOBILITY'} run={run} />
-          {exercises.map((ex) => (
-            <ExerciseRow key={keyOf(ex)} ex={ex} finished={session.finished} open={openKey === keyOf(ex)}
+          <RoutineRow session={session} phase="BEFORE" lead={session.leadWith === 'MOBILITY' && !session.finished} run={run} />
+          {session.finished ? session.exercises.filter((ex) => ex.logged.length > 0).map((ex) => (
+            <FinishedExercise key={keyOf(ex)} ex={ex} onError={setError}
+              onUpdate={async (setId, v) => (await run(() => training.updateSet(session.id, setId, v))) != null}
+              onDelete={async (setId) => (await run(() => training.deleteSet(session.id, setId))) != null} />
+          )) : exercises.map((ex) => (
+            <ExerciseRow key={keyOf(ex)} ex={ex} open={openKey === keyOf(ex)}
               onToggle={() => setOpenKey(openKey === keyOf(ex) ? null : keyOf(ex))}
               inSession={session.exercises.map((e) => e.exercise.id)}
               onLog={(v) => logSet(ex, v)}
@@ -221,10 +229,10 @@ export function SessionScreen({ id, onDone }: Props) {
               onChange={async (e, permanent) => (await run(() => training.swap(session.id, ex.slotId!, e, permanent))) != null}
               onMachine={(m) => chooseMachine(ex, m)}
               onSettings={(s) => saveSettings(ex, s)}
-              onRemove={ex.slotId || session.finished ? undefined : () => removeExercise(ex)}
+              onRemove={ex.slotId ? undefined : () => removeExercise(ex)}
               onError={setError} />
           ))}
-          <Button onClick={() => setAdding(true)}><Plus size={18} aria-hidden /> Add an exercise</Button>
+          {!session.finished && <Button onClick={() => setAdding(true)}><Plus size={18} aria-hidden /> Add an exercise</Button>}
           {session.leadWith !== 'CARDIO' && cardioRow}
           <RoutineRow session={session} phase="AFTER" lead={!missing && !session.finished} run={run} />
 
