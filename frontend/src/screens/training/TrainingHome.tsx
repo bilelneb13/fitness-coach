@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { training, type Program, type TimeSlot, type TrainingToday } from '../../lib/training'
+import { training, type Program, type SessionSummary, type TimeSlot, type TrainingToday } from '../../lib/training'
 import { blockLabel, slotLabel } from '../../lib/format'
 import { dayLabel } from '../../lib/dates'
+import { Trash2 } from 'lucide-react'
+import { ConfirmSheet } from '../../components/ui/ConfirmSheet'
 import { ProposalList } from './ProposalList'
 
 interface Props {
@@ -17,6 +19,8 @@ export function TrainingHome({ today, onStarted, onSetup, onEdit, onChanged }: P
   const [slot, setSlot] = useState<TimeSlot>(today.defaultTimeSlot)
   const [program, setProgram] = useState<Program | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState<SessionSummary | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   useEffect(() => {
     setDayId(today.nextDayId ?? '')
@@ -30,6 +34,17 @@ export function TrainingHome({ today, onStarted, onSetup, onEdit, onChanged }: P
       onStarted(s.id)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not start')
+    }
+  }
+
+  const remove = async (s: SessionSummary) => {
+    setDeleteError(null)
+    try {
+      await training.discard(s.id)
+      setDeleting(null)
+      onChanged()
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : 'Could not delete the workout')
     }
   }
 
@@ -103,7 +118,10 @@ export function TrainingHome({ today, onStarted, onSetup, onEdit, onChanged }: P
 
       {today.recent.length > 0 && (
         <div className="card">
-          <h2>Recent</h2>
+          <div className="row spread">
+            <h2>Recent</h2>
+            <span className="muted small">Deleting is in beta</span>
+          </div>
           <ul className="entries sessions">
             {today.recent.map((s) => (
               <li key={s.id}>
@@ -113,10 +131,19 @@ export function TrainingHome({ today, onStarted, onSetup, onEdit, onChanged }: P
                   {s.setCount} sets · mobility {s.mobility ? blockLabel[s.mobility].toLowerCase() : '–'}
                   {s.cardioPlanned ? ` · cardio ${s.cardio ? blockLabel[s.cardio].toLowerCase() : '–'}` : ''}
                 </span>
+                <button type="button" aria-label={`Delete ${s.dayName}, ${dayLabel(s.date)}`} onClick={() => { setDeleteError(null); setDeleting(s) }}
+                  className="col-start-3 row-span-2 row-start-1 grid size-11 place-items-center self-center rounded-full border-0 bg-transparent p-0 text-soft">
+                  <Trash2 size={18} aria-hidden />
+                </button>
               </li>
             ))}
           </ul>
         </div>
+      )}
+      {deleting && (
+        <ConfirmSheet title={`Delete ${deleting.dayName}?`} action="Delete workout" error={deleteError}
+          text={`${dayLabel(deleting.date)}, ${deleting.setCount === 1 ? '1 set' : `${deleting.setCount} sets`}. Its sets also disappear from your progress and comparisons. This can't be undone.`}
+          onConfirm={() => remove(deleting)} onClose={() => setDeleting(null)} />
       )}
     </section>
   )

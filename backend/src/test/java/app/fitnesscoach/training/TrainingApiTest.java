@@ -400,6 +400,43 @@ class TrainingApiTest extends ApiTestSupport {
     }
 
     @Test
+    void anAddedExerciseCanBeRemovedButProgramSetsStay() throws Exception {
+        String program = adoptUpperLower(partner);
+        String day = JsonPath.read(program, "$.days[0].id");
+        String slot = JsonPath.read(program, "$.days[0].slots[0].id");
+        String s = JsonPath.read(start(partner, day, null), "$.id");
+        logSet(partner, s, slot, "dumbbell-bench-press", 20, 10);
+        for (String exercise : new String[] {"plank", "dumbbell-bench-press"}) {
+            postJson(partner, "/api/sessions/" + s + "/sets",
+                    "{\"exerciseId\":\"%s\",\"weightKg\":5,\"reps\":5}".formatted(exercise)).andExpect(status().isOk());
+        }
+        String url = "/api/sessions/" + s + "/exercises/";
+        mvc.perform(delete(url + "plank").session(bilel.http()).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(delete(url + "plank").session(partner.http()).with(csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercises[?(@.exercise.id=='plank')]", hasSize(0)));
+        mvc.perform(delete(url + "dumbbell-bench-press").session(partner.http()).with(csrf())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.exercises[?(@.exercise.id=='dumbbell-bench-press')]", hasSize(1)))
+                .andExpect(jsonPath("$.exercises[0].logged", hasSize(1)));
+    }
+
+    @Test
+    void aFinishedWorkoutCanBeDeletedAndTakesItsInviteAlong() throws Exception {
+        String s = JsonPath.read(body(postJson(bilel, "/api/sessions", "{}").andExpect(status().isCreated())), "$.id");
+        postJson(bilel, "/api/sessions/" + s + "/sets", "{\"exerciseId\":\"plank\",\"weightKg\":0,\"reps\":5}")
+                .andExpect(status().isOk());
+        postJson(bilel, "/api/sessions/" + s + "/together", null).andExpect(status().isOk());
+        postJson(bilel, "/api/sessions/" + s + "/finish", null).andExpect(status().isOk());
+        mvc.perform(get("/api/training/today").session(partner.http()))
+                .andExpect(jsonPath("$.togetherInvites", hasSize(1)));
+
+        mvc.perform(delete("/api/sessions/" + s).session(partner.http()).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/sessions/" + s).session(bilel.http()).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(get("/api/training/today").session(bilel.http())).andExpect(jsonPath("$.recent", hasSize(0)));
+        mvc.perform(get("/api/training/today").session(partner.http()))
+                .andExpect(jsonPath("$.togetherInvites", hasSize(0)));
+    }
+
+    @Test
     void restTakenAndExerciseSettingsAreKept() throws Exception {
         String program = adoptUpperLower(partner);
         String day = JsonPath.read(program, "$.days[0].id");

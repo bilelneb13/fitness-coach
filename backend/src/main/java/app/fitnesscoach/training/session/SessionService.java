@@ -161,7 +161,13 @@ public class SessionService {
 
     @Transactional
     public void discard(UUID memberId, UUID sessionId) {
-        sessions.delete(owned(memberId, sessionId));
+        WorkoutSession session = owned(memberId, sessionId);
+        UUID togetherId = session.getTogetherId();
+        sessions.delete(session);
+        // Without anyone left in it, the partner would be invited to a workout that no longer exists.
+        if (togetherId != null && sessions.findByTogetherId(togetherId).isEmpty()) {
+            togethers.deleteById(togetherId);
+        }
     }
 
     @Transactional
@@ -282,6 +288,16 @@ public class SessionService {
         Member me = members.get(memberId);
         WorkoutSession session = owned(memberId, sessionId);
         sets.delete(ownedSet(sessionId, setId));
+        return view(me, session);
+    }
+
+    /** Takes an exercise added on the spot out of the session, with its sets. Sets done for the program stay. */
+    @Transactional
+    public SessionView removeExercise(UUID memberId, UUID sessionId, String exerciseId) {
+        Member me = members.get(memberId);
+        WorkoutSession session = owned(memberId, sessionId);
+        sets.deleteAll(sets.findBySessionIdAndExerciseIdOrderBySetNumber(sessionId, exerciseId).stream()
+                .filter(l -> l.getSlotId() == null).toList());
         return view(me, session);
     }
 

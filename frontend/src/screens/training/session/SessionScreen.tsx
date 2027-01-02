@@ -91,9 +91,10 @@ export function SessionScreen({ id, onDone }: Props) {
     }))
     if (!s || s.finished) return
     const warmUp = v.type === 'WARM_UP'
-    const target = ex.restSeconds ?? DEFAULT_REST
+    const extraTarget = rest?.extraTarget ?? null
+    const target = ex.restSeconds ?? (ex.slotId ? null : extraTarget) ?? DEFAULT_REST
     // A warm-up needs less rest, and changing that one is not kept for the exercise.
-    setRest({ sessionId: s.id, startedAt: now, endedAt: null, target: warmUp ? Math.min(60, target) : target, exerciseKey: warmUp ? '' : keyOf(ex) })
+    setRest({ sessionId: s.id, startedAt: now, target: warmUp ? Math.min(60, target) : target, exerciseKey: warmUp ? '' : keyOf(ex), extraTarget })
     if (warmUp) return
     // On to the next exercise once the planned sets are in. Extra sets are still possible: tap it again.
     const after = s.exercises.find((e) => keyOf(e) === keyOf(ex))
@@ -116,9 +117,18 @@ export function SessionScreen({ id, onDone }: Props) {
 
   const setRestTarget = (seconds: number) => {
     if (!rest) return
-    setRest({ ...rest, target: seconds })
     const ex = session.exercises.find((e) => keyOf(e) === rest.exerciseKey)
+    setRest({ ...rest, target: seconds, extraTarget: ex && !ex.slotId ? seconds : rest.extraTarget })
     if (ex) saveSettings(ex, { restSeconds: seconds })
+  }
+
+  const removeExercise = async (ex: SessionExercise) => {
+    // Nothing logged means the server never heard of it.
+    if (ex.logged.length > 0 && !await run(() => training.removeExercise(session.id, ex.exercise.id))) return
+    setExtras((list) => list.filter((e) => e.id !== ex.exercise.id))
+    // The clock counted from a set that is gone.
+    if (rest?.exerciseKey === keyOf(ex)) setRest(null)
+    setOpenKey(null)
   }
 
   const finish = async () => {
@@ -151,12 +161,13 @@ export function SessionScreen({ id, onDone }: Props) {
     </BlockRow>
   )
 
-  const resting = rest != null && rest.endedAt == null && !session.finished
+  // A program day is over with its last set. A free workout can always go on.
+  const resting = rest != null && !session.finished && (missing || !session.programDayId)
 
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <section className={`flex flex-col gap-2.5 ${resting ? 'pb-44' : ''}`}>
+        <section className={`flex flex-col gap-2.5 ${resting ? 'pb-24' : ''}`}>
           <div className="flex items-start justify-between gap-3 px-1">
             <div>
               <h1 className="m-0 font-display text-[34px] font-semibold leading-none">{session.dayName}</h1>
@@ -210,6 +221,7 @@ export function SessionScreen({ id, onDone }: Props) {
               onChange={async (e, permanent) => (await run(() => training.swap(session.id, ex.slotId!, e, permanent))) != null}
               onMachine={(m) => chooseMachine(ex, m)}
               onSettings={(s) => saveSettings(ex, s)}
+              onRemove={ex.slotId || session.finished ? undefined : () => removeExercise(ex)}
               onError={setError} />
           ))}
           <Button onClick={() => setAdding(true)}><Plus size={18} aria-hidden /> Add an exercise</Button>
@@ -232,7 +244,7 @@ export function SessionScreen({ id, onDone }: Props) {
             <Button look="text" onClick={discard}>{asked === 'discard' ? 'Tap again to delete it' : 'Delete this workout'}</Button>
           </div>
 
-          {resting && <RestBar rest={rest} onTarget={setRestTarget} onStart={() => setRest({ ...rest, endedAt: Date.now() })} />}
+          {resting && <RestBar key={rest.startedAt} rest={rest} onTarget={setRestTarget} />}
           {adding && (
             <ExercisePicker inUse={exercises.map((e) => e.exercise.id)} inUseLabel="In this workout" onClose={() => setAdding(false)}
               onPick={(e) => {

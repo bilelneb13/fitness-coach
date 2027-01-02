@@ -2,17 +2,15 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { clock, loadRest, restChoices, restTaken, saveRest, snapRest, type RestClock } from './rest'
 
 const resting = (over: Partial<RestClock> = {}): RestClock =>
-  ({ sessionId: 's1', startedAt: 1_000_000, endedAt: null, target: 120, exerciseKey: 'a', ...over })
+  ({ sessionId: 's1', startedAt: 1_000_000, target: 120, exerciseKey: 'a', extraTarget: null, ...over })
 
 describe('restTaken', () => {
-  it('is exact when the next set was started with a tap', () => {
-    expect(restTaken(resting({ endedAt: 1_125_000 }), 1_170_000, 8)).toEqual({ restSeconds: 125, restEstimated: false })
-  })
-  it('leaves out the time of the set itself when nobody tapped', () => {
+  it('leaves out the time of the set itself, with nothing to tap', () => {
     expect(restTaken(resting(), 1_152_000, 32)).toEqual({ restSeconds: 120, restEstimated: true })
   })
-  it('never goes below zero', () => {
-    expect(restTaken(resting(), 1_010_000, 80).restSeconds).toBe(0)
+  it('is never lost when the next set is logged quickly', () => {
+    expect(restTaken(resting(), 1_020_000, 40).restSeconds).toBe(10)
+    expect(restTaken(resting(), 1_060_000, 40).restSeconds).toBe(30)
   })
   it('is unknown before the first set and after a long gap', () => {
     expect(restTaken(null, 0, 8).restSeconds).toBeNull()

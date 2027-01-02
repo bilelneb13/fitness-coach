@@ -110,6 +110,11 @@ public class SessionController {
         return service.deleteSet(me.id(), id, setId);
     }
 
+    @DeleteMapping("/{id}/exercises/{exerciseId}")
+    public SessionView removeExercise(CurrentMember me, @PathVariable UUID id, @PathVariable String exerciseId) {
+        return service.removeExercise(me.id(), id, exerciseId);
+    }
+
     @PutMapping("/{id}/slots/{slotId}/settings")
     public SessionView slotSettings(CurrentMember me, @PathVariable UUID id, @PathVariable UUID slotId,
                                     @Valid @RequestBody SlotSettingsRequest body) {

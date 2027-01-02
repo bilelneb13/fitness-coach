@@ -3,6 +3,7 @@ import { BookOpen, Check, ChevronDown } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { ExercisePhoto } from '../../../components/ExercisePhoto'
 import { Button } from '../../../components/ui/Button'
+import { ConfirmSheet } from '../../../components/ui/ConfirmSheet'
 import { dayLabel } from '../../../lib/dates'
 import { effortLabel, muscleLabel, targetText } from '../../../lib/format'
 import { clock } from '../../../lib/rest'
@@ -27,6 +28,8 @@ interface Props {
   onChange: (exerciseId: string, permanent: boolean) => Promise<boolean>
   onMachine: (m: Machine | null) => Promise<boolean>
   onSettings: (s: SlotSettings) => void
+  /** Takes the exercise out of the workout. Missing when it belongs to the program. */
+  onRemove?: () => void
   onError: (m: string | null) => void
 }
 
@@ -42,6 +45,7 @@ export function ExerciseRow(props: Props) {
   const [details, setDetails] = useState(false)
   const [comparing, setComparing] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const count = setsDone(ex)
   const done = count >= ex.sets
   const target = targetText(ex.target, ex.timed)
@@ -145,6 +149,7 @@ export function ExerciseRow(props: Props) {
                 }} />
 
               {ex.slotId && <Button look="text" onClick={() => setChanging(true)}>Machine busy? Change exercise</Button>}
+              {props.onRemove && <Button look="text" onClick={() => (ex.logged.length > 0 ? setRemoving(true) : props.onRemove!())}>Remove from this workout</Button>}
             </div>
           </m.div>
         )}
@@ -155,6 +160,11 @@ export function ExerciseRow(props: Props) {
         <MachineSheet exercise={ex.exercise} current={ex.machine} onClose={() => setMachines(false)} onChoose={props.onMachine} />
       )}
       {comparing && ex.comparison && <CompareSheet ex={ex} comparison={ex.comparison} onClose={() => setComparing(false)} />}
+      {removing && (
+        <ConfirmSheet title={`Remove ${ex.exercise.name}?`} action="Remove exercise" onClose={() => setRemoving(false)}
+          text={`${ex.logged.length === 1 ? 'The set' : `The ${ex.logged.length} sets`} you logged for it in this workout will be deleted too.`}
+          onConfirm={() => { setRemoving(false); props.onRemove?.() }} />
+      )}
       {changing && (
         <ChangeExerciseSheet ex={ex} exclude={props.inSession} onClose={() => setChanging(false)}
           onPick={async (id, permanent) => { if (await props.onChange(id, permanent)) setChanging(false) }} />
@@ -173,7 +183,7 @@ function Progress({ done, total, className = '' }: { done: number; total: number
 }
 
 function LoggedSet({ set, name, first, editing, onEdit }: { set: SetView; name: string; first: boolean; editing: boolean; onEdit: () => void }) {
-  const rested = set.restSeconds != null && `${set.restEstimated ? 'about ' : ''}${clock(set.restSeconds)}`
+  const rested = set.restSeconds != null && clock(set.restSeconds)
   return (
     <>
       {rested && (

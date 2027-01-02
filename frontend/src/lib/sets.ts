@@ -126,7 +126,7 @@ export function toDetails(d: Draft): SetDetails | string {
   }
 }
 
-/** Roughly how long the set took, to work out the rest when nobody tapped "Start next set". */
+/** Roughly how long the set took, to leave it out of the rest before it. */
 export function workSeconds(s: SetDetails): number {
   const sides = s.sides === 'BOTH' ? 1 : 2
   if (s.holdSeconds != null) return s.holdSeconds * sides
