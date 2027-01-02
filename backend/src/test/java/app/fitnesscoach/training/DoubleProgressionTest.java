@@ -43,9 +43,24 @@ class DoubleProgressionTest {
     }
 
     @Test
-    void lighterBackOffSetsDoNotCountAsWorkingSets() {
-        // Two sets at 60 at the top, then a back-off at 50: only two working sets, so not all three are done.
-        Target t = DoubleProgression.next(3, 8, 12, STEP, List.of(set("60", 12), set("60", 12), set("50", 12)));
+    void eachWeightMovesUpOnItsOwn() {
+        Target t = DoubleProgression.next(3, 8, 12, STEP, List.of(set("40", 12), set("50", 12), set("60", 9)));
+        assertThat(t.weights()).containsExactly(new BigDecimal("42.5"), new BigDecimal("52.5"), new BigDecimal("60"));
+        assertThat(t.reps()).containsExactly(8, 8, 10);
+        assertThat(t.weightKg()).isEqualByComparingTo("60");
+        assertThat(t.advice()).startsWith("Add 2.5 kg where you hit 12 reps");
+    }
+
+    @Test
+    void oneWeightWaitsUntilAllItsSetsReachTheTop() {
+        Target t = DoubleProgression.next(3, 8, 12, STEP, List.of(set("60", 12), set("60", 10), set("50", 12)));
+        assertThat(t.weights()).containsExactly(new BigDecimal("60"), new BigDecimal("60"), new BigDecimal("52.5"));
+        assertThat(t.reps()).containsExactly(12, 11, 8);
+    }
+
+    @Test
+    void aSkippedSetIsDoneBeforeTheWeightGoesUp() {
+        Target t = DoubleProgression.next(3, 8, 12, STEP, List.of(set("60", 12), set("60", 12)));
         assertThat(t.weightKg()).isEqualByComparingTo("60");
         assertThat(t.reps()).containsExactly(12, 12, 8);
     }

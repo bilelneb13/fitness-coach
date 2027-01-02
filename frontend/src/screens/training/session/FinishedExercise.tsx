@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ExercisePhoto } from '../../../components/ExercisePhoto'
+import { targetText } from '../../../lib/format'
 import { loadingLabel } from '../../../lib/sets'
 import type { SessionExercise, SetDetails, SetView } from '../../../lib/training'
 import { CompareSheet, VerdictRow } from './CompareSheet'
@@ -28,7 +29,7 @@ export function FinishedExercise({ ex, onUpdate, onDelete, onError }: Props) {
       </div>
       <div className="flex flex-col">
         {ex.logged.map((s, i) => (
-          <LoggedSet key={s.id} sets={ex.logged} index={i} editing={editing?.id === s.id}
+          <LoggedSet key={s.id} sets={ex.logged} index={i} best={s.id === ex.bestSetId} editing={editing?.id === s.id}
             onEdit={() => setEditing(editing?.id === s.id ? null : s)} />
         ))}
       </div>
@@ -37,6 +38,12 @@ export function FinishedExercise({ ex, onUpdate, onDelete, onError }: Props) {
           onCancelEdit={() => setEditing(null)}
           onDelete={async () => { if (await onDelete(editing.id)) setEditing(null) }}
           onSubmit={async (v) => { if (await onUpdate(editing.id, v)) setEditing(null) }} />
+      )}
+      {ex.next && (
+        <p className="m-0 flex justify-between gap-3 text-[15px]">
+          <span className="text-soft">Next time</span>
+          <span className="text-right font-semibold">{targetText(ex.next, ex.timed)}</span>
+        </p>
       )}
       {ex.comparison && <VerdictRow comparison={ex.comparison} onOpen={() => setComparing(true)} />}
       {comparing && ex.comparison && <CompareSheet ex={ex} comparison={ex.comparison} onClose={() => setComparing(false)} />}

@@ -179,7 +179,10 @@ export interface LastTime {
 }
 
 export interface Target {
+  /** The heaviest one. */
   weightKg: number | null
+  /** Set by set. Empty the first time. */
+  weights: number[]
   reps: number[]
   reason: 'FIRST_TIME' | 'ADD_REPS' | 'ADD_WEIGHT' | 'TOP_OF_RANGE_NO_STEP'
   advice: string
@@ -206,6 +209,10 @@ export interface SessionExercise {
   elsewhere: { date: string; machineName: string | null; sets: SetView[] } | null
   /** Next to an earlier session on the same machine, once a set is logged. */
   comparison: Comparison | null
+  /** Once finished: what to do next time. Null when it was done again since. */
+  next: Target | null
+  /** Once finished: the set that beat every session before. */
+  bestSetId: string | null
 }
 
 export type MetricKind = 'STRENGTH' | 'TOP_WEIGHT' | 'TOTAL_REPS' | 'TOTAL_HOLD' | 'TOTAL_WEIGHT' | 'AVERAGE_REST' | 'TIME'
@@ -285,6 +292,8 @@ export interface Session {
     status: BlockStatus | null
   }
   exercises: SessionExercise[]
+  /** Once finished: weight times reps, without bodyweight and holds. */
+  totalWeightKg: number
 }
 
 export interface SessionSummary {

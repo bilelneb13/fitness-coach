@@ -93,10 +93,11 @@ export function draftFor(ex: SessionExercise, editing: SetView | null): Draft {
   const last = done[done.length - 1]
   const next = nextSetDefaults(ex.target, done.length, last)
   const like = last ?? ex.lastTime?.sets[0]
-  const sameWeight = like != null && kg(like.weightKg) === next.weight
+  // The add-ons used the last time this weight was lifted.
+  const same = [last, ...(ex.lastTime?.sets ?? [])].find((s) => s != null && kg(s.weightKg) === next.weight)
   return {
     type: 'NORMAL',
-    stages: [{ weight: next.weight, addons: sameWeight ? addonsFor(like.addonKg, options) : [], reps: ex.timed ? '1' : next.reps }],
+    stages: [{ weight: next.weight, addons: same ? addonsFor(same.addonKg, options) : [], reps: ex.timed ? '1' : next.reps }],
     rir: null,
     sides: like?.sides ?? 'BOTH',
     otherReps: null,

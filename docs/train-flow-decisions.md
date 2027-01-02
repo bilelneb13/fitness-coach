@@ -18,6 +18,7 @@ Terms are defined in [GLOSSARY.md](../GLOSSARY.md). Decisions that are hard to u
 - Logging stays fast: weight, reps and one button. Everything else is behind "Set options".
 - Finishing with sets missing asks once.
 - An exercise added on the spot can be removed again.
+- The end summary shows sets, total weight, new bests and how many exercises improved. Each exercise shows what to lift next time.
 - A finished workout can't get new sets. It lists every set done, a set can still be corrected, and it opens from Recent.
 - A past workout can be deleted. This is a beta: Bilel decides later whether it stays.
 
@@ -25,7 +26,7 @@ Terms are defined in [GLOSSARY.md](../GLOSSARY.md). Decisions that are hard to u
 
 - Set types are Normal, Warm-up and Drop Set. Raising the weight from set to set is normal training and has no type.
 - Effort is optional: to failure, 1, 2 or 3+ reps left.
-- Two kinds of hold: a pause inside each rep, and a timed hold in seconds.
+- Two kinds of hold: a pause inside each rep, and a timed hold in seconds, with a timer.
 - Both sides, one side at a time, or alternating. Left and right can differ.
 - Warm-up sets and the drops after the first weight don't count towards bests.
 
@@ -57,15 +58,10 @@ Terms are defined in [GLOSSARY.md](../GLOSSARY.md). Decisions that are hard to u
 ## Comparing workouts
 
 - Better in any one of strength, total reps, total weight or time counts as progress, without a clear drop in strength ([ADR 0004](adr/0004-progress-is-better-in-any-one-way.md)).
+- Next time's target compares each set with the same set last time. A weight goes up once every set done at it reached the top of the rep range.
 - Workouts in similar conditions are compared first: time of day, and how long ago the last meal was. Numbers are never corrected for conditions.
 
 ## First-run setup
 
 - One question per screen: goal, experience, days a week, usual training time, program. Each can be skipped.
 - Existing accounts and workouts are kept.
-
-## Agreed, but not built yet
-
-- The end summary shows duration, sets and how many exercises improved. Total weight lifted, new bests and next time's weights are missing.
-- A timer for timed holds such as planks. The seconds are typed in.
-- Next time's target still looks only at the sets done at the heaviest weight. The agreement was to compare each set with the same set last time.

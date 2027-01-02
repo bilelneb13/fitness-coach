@@ -147,6 +147,17 @@ public final class Comparison {
         return new BigDecimal(BigDecimal.valueOf(v).setScale(scale, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString());
     }
 
+    private static int sides(SetView s) {
+        return s.sides() == Sides.BOTH ? 1 : 2;
+    }
+
+    /** Weight times reps, with both sides and every drop. */
+    static double weight(SetView s) {
+        double drops = s.drops().stream().mapToDouble(d -> d.weightKg().doubleValue() * d.reps() * sides(s)).sum();
+        int main = s.otherSideReps() != null ? s.reps() + s.otherSideReps() : s.reps() * sides(s);
+        return s.weightKg().doubleValue() * main + drops;
+    }
+
     /** The numbers of one of the two sessions. What one side doesn't know is left out on both. */
     private static final class Side {
         final Double strength;
@@ -170,7 +181,7 @@ public final class Comparison {
             top = sets.stream().mapToDouble(s -> s.weightKg().doubleValue() * (assisted ? -1 : 1)).max().orElse(0);
             amount = sets.stream().mapToDouble(s -> holds ? s.holdSeconds() * sides(s) : reps(s)).sum();
             volume = !loadIsExternal || assisted || sets.stream().anyMatch(s -> s.holdSeconds() != null || s.weightKg().signum() <= 0)
-                    ? null : sets.stream().mapToDouble(Side::weight).sum();
+                    ? null : sets.stream().mapToDouble(Comparison::weight).sum();
             left = leftKnown ? average(sets, s -> Math.min(3, s.rir())) : null;
             // The rest before the first set belongs to the exercise before.
             List<SetView> later = sets.stream().skip(1).toList();
@@ -192,19 +203,9 @@ public final class Comparison {
             return s.otherSideReps() == null ? s.reps() : Math.min(s.reps(), s.otherSideReps());
         }
 
-        private static int sides(SetView s) {
-            return s.sides() == Sides.BOTH ? 1 : 2;
-        }
-
         private static int reps(SetView s) {
             int main = s.otherSideReps() != null ? s.reps() + s.otherSideReps() : s.reps() * sides(s);
             return main + s.drops().stream().mapToInt(d -> d.reps() * sides(s)).sum();
-        }
-
-        private static double weight(SetView s) {
-            double drops = s.drops().stream().mapToDouble(d -> d.weightKg().doubleValue() * d.reps() * sides(s)).sum();
-            int main = s.otherSideReps() != null ? s.reps() + s.otherSideReps() : s.reps() * sides(s);
-            return s.weightKg().doubleValue() * main + drops;
         }
 
         /** From the first set to the last, rest included. Null when the sets were not logged as they were done. */

@@ -463,6 +463,30 @@ class TrainingApiTest extends ApiTestSupport {
     }
 
     @Test
+    void aFinishedWorkoutSaysWhatItCameToAndWhatIsNext() throws Exception {
+        String program = adoptUpperLower(partner);
+        String day = JsonPath.read(program, "$.days[0].id");
+        String slot = JsonPath.read(program, "$.days[0].slots[0].id");
+        String first = JsonPath.read(start(partner, day, null), "$.id");
+        logSet(partner, first, slot, "dumbbell-bench-press", 20, 10);
+        // A pair of 20 kg dumbbells, 10 times. Nothing to beat yet.
+        postJson(partner, "/api/sessions/" + first + "/finish", null)
+                .andExpect(jsonPath("$.totalWeightKg").value(400))
+                .andExpect(jsonPath("$.exercises[0].bestSetId").value(nullValue()))
+                .andExpect(jsonPath("$.exercises[0].next.weightKg").value(20));
+
+        String second = JsonPath.read(start(partner, day, null), "$.id");
+        logSet(partner, second, slot, "dumbbell-bench-press", 20, 9);
+        String logged = logSet(partner, second, slot, "dumbbell-bench-press", 22, 10);
+        String best = JsonPath.read(logged, "$.exercises[0].logged[1].id");
+        postJson(partner, "/api/sessions/" + second + "/finish", null)
+                .andExpect(jsonPath("$.exercises[0].bestSetId").value(best));
+        // The first one is no longer what the next workout builds on.
+        mvc.perform(get("/api/sessions/" + first).session(partner.http()))
+                .andExpect(jsonPath("$.exercises[0].next").value(nullValue()));
+    }
+
+    @Test
     void restTakenAndExerciseSettingsAreKept() throws Exception {
         String program = adoptUpperLower(partner);
         String day = JsonPath.read(program, "$.days[0].id");
