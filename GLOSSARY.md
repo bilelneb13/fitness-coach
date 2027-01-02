@@ -18,7 +18,7 @@ The words the app, the code and our discussions use. Definitions only.
 
 **Exercise Details**: what helps a person do an Exercise well: start and finish photos, steps, muscles worked and common mistakes.
 
-**Session**: one workout a person does on a date, usually from a Program Day. Shown as a list of exercises.
+**Session**: one workout a person does on a date, usually from a Program Day. Shown as a list of exercises. A finished Session takes no new Sets.
 
 **Change Exercise**: replace a Planned Exercise with another that works the same muscle, either "Just today" (this Session) or "Always in my program". _Avoid_: "Swap" on screen.
 

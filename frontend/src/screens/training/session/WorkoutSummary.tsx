@@ -1,7 +1,7 @@
 import { setsDone } from '../../../lib/sets'
 import type { Session } from '../../../lib/training'
 
-/** What the workout came to, shown once it is finished. The list below holds each exercise's verdict. */
+/** What the workout came to, shown once it is finished. The list below holds every set. */
 export function WorkoutSummary({ session }: { session: Session }) {
   const sets = session.exercises.reduce((n, e) => n + setsDone(e), 0)
   const compared = session.exercises.flatMap((e) => e.comparison ?? [])
@@ -12,8 +12,8 @@ export function WorkoutSummary({ session }: { session: Session }) {
       <p className="m-0 text-[15px] text-soft">{sets} {sets === 1 ? 'set' : 'sets'} logged.</p>
       <p className="m-0 text-[15px]">
         {compared.length === 0 ? 'Next time, each exercise is compared with today.'
-          : better === 0 ? 'No step up today, and that is normal. Tap an exercise to see the numbers.'
-          : `Better than last time on ${better} of ${compared.length} ${compared.length === 1 ? 'exercise' : 'exercises'}. Tap one to see the numbers.`}
+          : better === 0 ? 'No step up today, and that is normal. Tap a result below to see the numbers.'
+          : `Better than last time on ${better} of ${compared.length} ${compared.length === 1 ? 'exercise' : 'exercises'}. Tap a result below to see the numbers.`}
       </p>
     </section>
   )

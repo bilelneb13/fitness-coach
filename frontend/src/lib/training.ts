@@ -420,6 +420,9 @@ export const training = {
   updateSet: (id: string, setId: string, set: SetDetails) =>
     request<Session>('PUT', `/api/sessions/${id}/sets/${setId}`, set),
   deleteSet: (id: string, setId: string) => request<Session>('DELETE', `/api/sessions/${id}/sets/${setId}`),
+  /** Takes an exercise that is not in the program out of the workout, with its sets. */
+  removeExercise: (id: string, exerciseId: string) =>
+    request<Session>('DELETE', `/api/sessions/${id}/exercises/${exerciseId}`),
   slotSettings: (id: string, slotId: string, settings: SlotSettings) =>
     request<Session>('PUT', `/api/sessions/${id}/slots/${slotId}/settings`, settings),
   setDrills: (id: string, phase: Phase, done: string[]) =>

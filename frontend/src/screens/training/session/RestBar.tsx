@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button } from '../../../components/ui/Button'
+import { ChevronUp } from 'lucide-react'
 import { RestWheel } from '../../../components/RestWheel'
 import { clock, type RestClock } from '../../../lib/rest'
 
 interface Props {
   rest: RestClock
   onTarget: (seconds: number) => void
-  onStart: () => void
 }
 
-/** Counts down above the tabs between two sets, then keeps counting so the real rest is known. */
-export function RestBar({ rest, onTarget, onStart }: Props) {
+/** One line above the tabs that counts up from the last set. Logging the next set records the rest by itself. */
+export function RestBar({ rest, onTarget }: Props) {
   const [now, setNow] = useState(Date.now())
+  const [choosing, setChoosing] = useState(false)
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 500)
     return () => clearInterval(t)
@@ -26,22 +26,21 @@ export function RestBar({ rest, onTarget, onStart }: Props) {
   }, [over])
 
   return (
-    <div className="fixed inset-x-0 bottom-[calc(4.1rem+env(safe-area-inset-bottom))] z-5 border-0 border-t border-rule bg-ground px-4 pt-3 pb-2">
-      <div className="mx-auto flex max-w-[608px] flex-col gap-2">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <div className="text-sm text-soft">{over ? 'Rest is over' : 'Rest before the next set'}</div>
-            <div role="timer" aria-label="Rest" className="font-display text-[40px] font-semibold leading-none tabular-nums">
-              {over ? `+${clock(gone - rest.target)}` : clock(rest.target - gone)}
-            </div>
-          </div>
-          <Button look="light" onClick={onStart}>Start next set</Button>
-        </div>
+    <div className="fixed inset-x-0 bottom-[calc(4.1rem+env(safe-area-inset-bottom))] z-5 border-0 border-t border-rule bg-ground px-4 pb-2">
+      <div className="mx-auto flex max-w-[608px] flex-col">
+        <button type="button" aria-expanded={choosing} aria-label={`Rest goal ${clock(rest.target)}. Change it`} onClick={() => setChoosing(!choosing)}
+          className="flex min-h-13 w-full items-center gap-3 border-0 bg-transparent p-0 text-left text-ink">
+          <span role="timer" aria-label="Rest" className="w-18 font-display text-[32px] font-semibold leading-none tabular-nums">{clock(gone)}</span>
+          <span className={`flex-1 text-[15px] ${over ? 'font-semibold text-accent-text' : 'text-soft'}`}>{over ? 'Ready for the next set' : 'Resting'}</span>
+          <span className="flex items-center gap-1 whitespace-nowrap text-[15px] text-soft">
+            Goal {clock(rest.target)} <ChevronUp size={16} aria-hidden className={`transition-transform ${choosing ? 'rotate-180' : ''}`} />
+          </span>
+        </button>
         <div className="h-1.5 overflow-hidden rounded-full bg-raised">
           <div className="h-full rounded-full bg-accent transition-[width] duration-500 ease-linear"
-            style={{ width: `${over ? 0 : 100 - (gone / rest.target) * 100}%` }} />
+            style={{ width: `${Math.min(100, (gone / rest.target) * 100)}%` }} />
         </div>
-        <RestWheel value={rest.target} onChange={onTarget} />
+        {choosing && <div className="pt-2"><RestWheel value={rest.target} onChange={onTarget} /></div>}
       </div>
     </div>
   )

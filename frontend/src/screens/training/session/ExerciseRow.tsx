@@ -3,21 +3,21 @@ import { BookOpen, Check, ChevronDown } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { ExercisePhoto } from '../../../components/ExercisePhoto'
 import { Button } from '../../../components/ui/Button'
+import { ConfirmSheet } from '../../../components/ui/ConfirmSheet'
 import { dayLabel } from '../../../lib/dates'
-import { effortLabel, muscleLabel, targetText } from '../../../lib/format'
-import { clock } from '../../../lib/rest'
-import { guideText, loadingLabel, setNotes, setsDone, setText } from '../../../lib/sets'
+import { muscleLabel, targetText } from '../../../lib/format'
+import { guideText, loadingLabel, setsDone, setText } from '../../../lib/sets'
 import type { Machine, SessionExercise, SetDetails, SetView, SlotSettings } from '../../../lib/training'
 import { ExerciseDetails } from '../ExerciseDetails'
 import { ChangeExerciseSheet } from './ChangeExerciseSheet'
 import { CompareSheet, VerdictRow } from './CompareSheet'
+import { LoggedSet } from './LoggedSet'
 import { MachineSheet } from './MachineSheet'
 import { SetEntry } from './SetEntry'
 
 interface Props {
   ex: SessionExercise
   open: boolean
-  finished: boolean
   onToggle: () => void
   /** Exercises already in this session. */
   inSession: string[]
@@ -27,6 +27,8 @@ interface Props {
   onChange: (exerciseId: string, permanent: boolean) => Promise<boolean>
   onMachine: (m: Machine | null) => Promise<boolean>
   onSettings: (s: SlotSettings) => void
+  /** Takes the exercise out of the workout. Missing when it belongs to the program. */
+  onRemove?: () => void
   onError: (m: string | null) => void
 }
 
@@ -35,18 +37,19 @@ const HAS_MACHINES = ['MACHINE', 'CABLE', 'SMITH']
 
 /** One exercise in the workout list. Tapping it opens the sets; only one is open at a time. */
 export function ExerciseRow(props: Props) {
-  const { ex, open, finished, onToggle, onError } = props
+  const { ex, open, onToggle, onError } = props
   const [editing, setEditing] = useState<SetView | null>(null)
   const [changing, setChanging] = useState(false)
   const [machines, setMachines] = useState(false)
   const [details, setDetails] = useState(false)
   const [comparing, setComparing] = useState(false)
   const [guideOpen, setGuideOpen] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const count = setsDone(ex)
   const done = count >= ex.sets
   const target = targetText(ex.target, ex.timed)
   // Half an exercise always looks lower than a whole one, so the verdict waits for the planned sets.
-  const verdict = done || finished ? ex.comparison : null
+  const verdict = done ? ex.comparison : null
 
   const box = useRef<HTMLDivElement>(null)
   const wasOpen = useRef(open)
@@ -112,8 +115,7 @@ export function ExerciseRow(props: Props) {
               {ex.logged.length > 0 && (
                 <div className="flex flex-col">
                   {ex.logged.map((s, i) => (
-                    <LoggedSet key={s.id} set={s} first={i === 0}
-                      name={s.type === 'WARM_UP' ? 'Warm-up' : `Set ${ex.logged.slice(0, i + 1).filter((x) => x.type !== 'WARM_UP').length}`} editing={editing?.id === s.id}
+                    <LoggedSet key={s.id} sets={ex.logged} index={i} editing={editing?.id === s.id}
                       onEdit={() => setEditing(editing?.id === s.id ? null : s)} />
                   ))}
                 </div>
@@ -145,6 +147,7 @@ export function ExerciseRow(props: Props) {
                 }} />
 
               {ex.slotId && <Button look="text" onClick={() => setChanging(true)}>Machine busy? Change exercise</Button>}
+              {props.onRemove && <Button look="text" onClick={() => (ex.logged.length > 0 ? setRemoving(true) : props.onRemove!())}>Remove from this workout</Button>}
             </div>
           </m.div>
         )}
@@ -155,6 +158,11 @@ export function ExerciseRow(props: Props) {
         <MachineSheet exercise={ex.exercise} current={ex.machine} onClose={() => setMachines(false)} onChoose={props.onMachine} />
       )}
       {comparing && ex.comparison && <CompareSheet ex={ex} comparison={ex.comparison} onClose={() => setComparing(false)} />}
+      {removing && (
+        <ConfirmSheet title={`Remove ${ex.exercise.name}?`} action="Remove exercise" onClose={() => setRemoving(false)}
+          text={`${ex.logged.length === 1 ? 'The set' : `The ${ex.logged.length} sets`} you logged for it in this workout will be deleted too.`}
+          onConfirm={() => { setRemoving(false); props.onRemove?.() }} />
+      )}
       {changing && (
         <ChangeExerciseSheet ex={ex} exclude={props.inSession} onClose={() => setChanging(false)}
           onPick={async (id, permanent) => { if (await props.onChange(id, permanent)) setChanging(false) }} />
@@ -169,31 +177,5 @@ function Progress({ done, total, className = '' }: { done: number; total: number
     <span role="img" aria-label={`${done} of ${total} sets done`} className={`flex shrink-0 gap-1 ${className}`}>
       {Array.from({ length: total }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < done ? 'bg-accent' : 'bg-rule'}`} />)}
     </span>
-  )
-}
-
-function LoggedSet({ set, name, first, editing, onEdit }: { set: SetView; name: string; first: boolean; editing: boolean; onEdit: () => void }) {
-  const rested = set.restSeconds != null && `${set.restEstimated ? 'about ' : ''}${clock(set.restSeconds)}`
-  return (
-    <>
-      {rested && (
-        <div className="flex items-center gap-2.5 text-sm text-soft">
-          <span className="h-px flex-1 bg-rule" />
-          <span>{first ? `${rested} between exercises` : `Rested ${rested}`}</span>
-          <span className="h-px flex-1 bg-rule" />
-        </div>
-      )}
-      <button type="button" onClick={onEdit} aria-label={`Correct ${name.toLowerCase()}`}
-        className={`-mx-2 grid min-h-11 py-1 grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border-0 px-2 text-left ${editing ? 'bg-raised' : 'bg-transparent'}`}>
-        <span className="text-sm text-soft">{name}</span>
-        <span>
-          <span className="block font-display text-xl font-semibold tabular-nums">
-            {setText(set).split(' → ').map((stage, i) => <span key={i}>{i > 0 && ' → '}<span className="whitespace-nowrap">{stage}</span></span>)}
-          </span>
-          {setNotes(set) && <span className="block text-sm text-soft first-letter:uppercase">{setNotes(set)}</span>}
-        </span>
-        <span className="text-sm text-soft">{set.rir == null ? '' : effortLabel(set.rir)}</span>
-      </button>
-    </>
   )
 }

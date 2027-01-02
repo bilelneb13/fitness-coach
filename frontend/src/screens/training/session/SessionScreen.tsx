@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Plus } from 'lucide-react'
+import { ChevronDown, ChevronLeft, Plus } from 'lucide-react'
 import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import { Button } from '../../../components/ui/Button'
 import { Chip } from '../../../components/ui/Chip'
@@ -14,6 +14,7 @@ import {
 import { ExercisePicker } from '../ExercisePicker'
 import { BlockRow } from './BlockRow'
 import { ExerciseRow } from './ExerciseRow'
+import { FinishedExercise } from './FinishedExercise'
 import { RestBar } from './RestBar'
 import { RoutineRow } from './RoutineRow'
 import { WorkoutSummary } from './WorkoutSummary'
@@ -91,9 +92,10 @@ export function SessionScreen({ id, onDone }: Props) {
     }))
     if (!s || s.finished) return
     const warmUp = v.type === 'WARM_UP'
-    const target = ex.restSeconds ?? DEFAULT_REST
+    const extraTarget = rest?.extraTarget ?? null
+    const target = ex.restSeconds ?? (ex.slotId ? null : extraTarget) ?? DEFAULT_REST
     // A warm-up needs less rest, and changing that one is not kept for the exercise.
-    setRest({ sessionId: s.id, startedAt: now, endedAt: null, target: warmUp ? Math.min(60, target) : target, exerciseKey: warmUp ? '' : keyOf(ex) })
+    setRest({ sessionId: s.id, startedAt: now, target: warmUp ? Math.min(60, target) : target, exerciseKey: warmUp ? '' : keyOf(ex), extraTarget })
     if (warmUp) return
     // On to the next exercise once the planned sets are in. Extra sets are still possible: tap it again.
     const after = s.exercises.find((e) => keyOf(e) === keyOf(ex))
@@ -116,9 +118,18 @@ export function SessionScreen({ id, onDone }: Props) {
 
   const setRestTarget = (seconds: number) => {
     if (!rest) return
-    setRest({ ...rest, target: seconds })
     const ex = session.exercises.find((e) => keyOf(e) === rest.exerciseKey)
+    setRest({ ...rest, target: seconds, extraTarget: ex && !ex.slotId ? seconds : rest.extraTarget })
     if (ex) saveSettings(ex, { restSeconds: seconds })
+  }
+
+  const removeExercise = async (ex: SessionExercise) => {
+    // Nothing logged means the server never heard of it.
+    if (ex.logged.length > 0 && !await run(() => training.removeExercise(session.id, ex.exercise.id))) return
+    setExtras((list) => list.filter((e) => e.id !== ex.exercise.id))
+    // The clock counted from a set that is gone.
+    if (rest?.exerciseKey === keyOf(ex)) setRest(null)
+    setOpenKey(null)
   }
 
   const finish = async () => {
@@ -143,20 +154,24 @@ export function SessionScreen({ id, onDone }: Props) {
 
   const { cardio } = session
   const cardioRow = cardio.planned && (
-    <BlockRow title="Cardio finisher" summary={`${cardio.plan.fullMinutes} min`}
-      lead={session.leadWith === 'CARDIO'} status={cardio.status}
+    <BlockRow title="Cardio finisher" summary={cardio.status || !session.finished ? `${cardio.plan.fullMinutes} min` : 'Not done'}
+      lead={session.leadWith === 'CARDIO' && !session.finished} status={cardio.status}
       fullLabel={`Done, ${cardio.plan.fullMinutes} min`} minimumLabel={`Short, ${cardio.plan.minimumMinutes} min`}
       onSet={(s: BlockStatus) => run(() => training.setBlocks(session.id, { cardio: s }))}>
       <p className="m-0">{cardio.plan.options.join(', ')}. {cardio.plan.guidance}</p>
     </BlockRow>
   )
 
-  const resting = rest != null && rest.endedAt == null && !session.finished
+  // A program day is over with its last set. A free workout can always go on.
+  const resting = rest != null && !session.finished && (missing || !session.programDayId)
 
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <section className={`flex flex-col gap-2.5 ${resting ? 'pb-44' : ''}`}>
+        <section className={`flex flex-col gap-2.5 ${resting ? 'pb-24' : ''}`}>
+          {session.finished && (
+            <Button look="text" className="-mb-2 self-start" onClick={onDone}><ChevronLeft size={18} aria-hidden /> Back to Train</Button>
+          )}
           <div className="flex items-start justify-between gap-3 px-1">
             <div>
               <h1 className="m-0 font-display text-[34px] font-semibold leading-none">{session.dayName}</h1>
@@ -190,7 +205,7 @@ export function SessionScreen({ id, onDone }: Props) {
               The warm-up and cardio count for both of you.
             </p>
           )}
-          {session.leadWith && (
+          {session.leadWith && !session.finished && (
             <p className="m-0 px-1 text-sm">
               {session.leadWith === 'CARDIO'
                 ? 'Cardio was skipped twice in a row, so today starts with it. 5 easy minutes is enough.'
@@ -199,9 +214,13 @@ export function SessionScreen({ id, onDone }: Props) {
           )}
 
           {session.leadWith === 'CARDIO' && cardioRow}
-          <RoutineRow session={session} phase="BEFORE" lead={session.leadWith === 'MOBILITY'} run={run} />
-          {exercises.map((ex) => (
-            <ExerciseRow key={keyOf(ex)} ex={ex} finished={session.finished} open={openKey === keyOf(ex)}
+          <RoutineRow session={session} phase="BEFORE" lead={session.leadWith === 'MOBILITY' && !session.finished} run={run} />
+          {session.finished ? session.exercises.filter((ex) => ex.logged.length > 0).map((ex) => (
+            <FinishedExercise key={keyOf(ex)} ex={ex} onError={setError}
+              onUpdate={async (setId, v) => (await run(() => training.updateSet(session.id, setId, v))) != null}
+              onDelete={async (setId) => (await run(() => training.deleteSet(session.id, setId))) != null} />
+          )) : exercises.map((ex) => (
+            <ExerciseRow key={keyOf(ex)} ex={ex} open={openKey === keyOf(ex)}
               onToggle={() => setOpenKey(openKey === keyOf(ex) ? null : keyOf(ex))}
               inSession={session.exercises.map((e) => e.exercise.id)}
               onLog={(v) => logSet(ex, v)}
@@ -210,9 +229,10 @@ export function SessionScreen({ id, onDone }: Props) {
               onChange={async (e, permanent) => (await run(() => training.swap(session.id, ex.slotId!, e, permanent))) != null}
               onMachine={(m) => chooseMachine(ex, m)}
               onSettings={(s) => saveSettings(ex, s)}
+              onRemove={ex.slotId ? undefined : () => removeExercise(ex)}
               onError={setError} />
           ))}
-          <Button onClick={() => setAdding(true)}><Plus size={18} aria-hidden /> Add an exercise</Button>
+          {!session.finished && <Button onClick={() => setAdding(true)}><Plus size={18} aria-hidden /> Add an exercise</Button>}
           {session.leadWith !== 'CARDIO' && cardioRow}
           <RoutineRow session={session} phase="AFTER" lead={!missing && !session.finished} run={run} />
 
@@ -232,7 +252,7 @@ export function SessionScreen({ id, onDone }: Props) {
             <Button look="text" onClick={discard}>{asked === 'discard' ? 'Tap again to delete it' : 'Delete this workout'}</Button>
           </div>
 
-          {resting && <RestBar rest={rest} onTarget={setRestTarget} onStart={() => setRest({ ...rest, endedAt: Date.now() })} />}
+          {resting && <RestBar key={rest.startedAt} rest={rest} onTarget={setRestTarget} />}
           {adding && (
             <ExercisePicker inUse={exercises.map((e) => e.exercise.id)} inUseLabel="In this workout" onClose={() => setAdding(false)}
               onPick={(e) => {

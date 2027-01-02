@@ -1,15 +1,9 @@
-import type { BlockStatus, Target, TimeSlot } from './training'
+import type { Target, TimeSlot } from './training'
 
 export const slotLabel: Record<TimeSlot, string> = {
   FASTED_MORNING: 'Morning, fasted',
   AFTER_BREAKFAST: 'After breakfast',
   EVENING: 'Evening',
-}
-
-export const blockLabel: Record<BlockStatus, string> = {
-  DONE: 'Done',
-  MINIMUM: 'Minimum',
-  SKIPPED: 'Skipped',
 }
 
 export const muscleLabel: Record<string, string> = {

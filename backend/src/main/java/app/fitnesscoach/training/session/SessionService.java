@@ -56,7 +56,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -161,7 +163,13 @@ public class SessionService {
 
     @Transactional
     public void discard(UUID memberId, UUID sessionId) {
-        sessions.delete(owned(memberId, sessionId));
+        WorkoutSession session = owned(memberId, sessionId);
+        UUID togetherId = session.getTogetherId();
+        sessions.delete(session);
+        // Without anyone left in it, the partner would be invited to a workout that no longer exists.
+        if (togetherId != null && sessions.findByTogetherId(togetherId).isEmpty()) {
+            togethers.deleteById(togetherId);
+        }
     }
 
     @Transactional
@@ -285,6 +293,18 @@ public class SessionService {
         return view(me, session);
     }
 
+    /** Takes an exercise added on the spot out of the session, with its sets. Sets done for the program stay. */
+    @Transactional
+    public SessionView removeExercise(UUID memberId, UUID sessionId, String exerciseId) {
+        Member me = members.get(memberId);
+        WorkoutSession session = owned(memberId, sessionId);
+        Set<UUID> planned = dayOf(session).map(ProgramDay::getSlots).orElse(List.of()).stream()
+                .map(ProgramSlot::getId).collect(Collectors.toSet());
+        sets.deleteAll(sets.findBySessionIdAndExerciseIdOrderBySetNumber(sessionId, exerciseId).stream()
+                .filter(l -> l.getSlotId() == null || !planned.contains(l.getSlotId())).toList());
+        return view(me, session);
+    }
+
     /**
      * Swaps the exercise in a slot for this session. Each exercise keeps its own progression history,
      * and the slot remembers what was done in it, so nothing is lost either way. With {@code permanent},
@@ -359,11 +379,16 @@ public class SessionService {
         details.check(library.get(household, exerciseId).equipment() == Equipment.BODYWEIGHT);
     }
 
-    /** The machine in use for an exercise: the one chosen in this session, else the one used last. Null if unknown. */
+    /** The machine in use for an exercise: the one chosen or used in this session, else the one used last. Null if unknown. */
     private UUID machineFor(UUID memberId, UUID sessionId, String exerciseId) {
         Optional<SessionMachine> chosen = sessionMachines.findBySessionIdAndExerciseId(sessionId, exerciseId);
         if (chosen.isPresent()) {
             return chosen.get().getMachineId();
+        }
+        // A past session keeps its own machine, whatever was used since.
+        List<SetLog> here = sets.findBySessionIdAndExerciseIdOrderBySetNumber(sessionId, exerciseId);
+        if (!here.isEmpty()) {
+            return here.getLast().getMachineId();
         }
         return sets.newestSets(memberId, exerciseId, PageRequest.of(0, 1)).stream()
                 .map(SetLog::getMachineId).filter(Objects::nonNull).findFirst().orElse(null);
@@ -562,13 +587,17 @@ public class SessionService {
         Optional<ProgramDay> day = dayOf(session);
         for (ProgramSlot slot : day.map(ProgramDay::getSlots).orElse(List.of())) {
             Exercise planned = exercise.apply(slot.getExerciseId());
-            String doneId = swapped.getOrDefault(slot.getId(), slot.getExerciseId());
+            // The program may have changed since a finished session, so what was logged decides.
+            String doneId = logged.stream().filter(l -> session.isFinished() && slot.getId().equals(l.getSlotId()))
+                    .map(SetLog::getExerciseId).reduce((a, b) -> b)
+                    .orElse(swapped.getOrDefault(slot.getId(), slot.getExerciseId()));
             Exercise done = exercise.apply(doneId);
             if (done == null) {
                 continue;
             }
             List<SetView> slotSets = logged.stream()
                     .filter(l -> slot.getId().equals(l.getSlotId()))
+                    .filter(l -> !session.isFinished() || l.getExerciseId().equals(doneId))
                     .map(SessionService::setView).toList();
             UUID machineId = machineFor(me.getId(), session.getId(), done.id());
             Machine machine = machineId == null ? null : machines.get(household, machineId);
@@ -584,9 +613,11 @@ public class SessionService {
                     last.isPresent() ? null : elsewhere(me, done.id(), session.getId()),
                     comparison(me, session, done, machineId, slotSets, logged)));
         }
-        // Exercises added on the spot, outside the program.
+        // Exercises added on the spot, and those that have left the program since.
+        Set<UUID> shown = exercises.stream().flatMap(e -> e.logged().stream()).map(SetView::id)
+                .collect(Collectors.toSet());
         Map<String, List<SetView>> extras = new LinkedHashMap<>();
-        logged.stream().filter(l -> l.getSlotId() == null)
+        logged.stream().filter(l -> !shown.contains(l.getId()))
                 .forEach(l -> extras.computeIfAbsent(l.getExerciseId(), k -> new ArrayList<>()).add(setView(l)));
         extras.forEach((id, list) -> {
             Exercise e = exercise.apply(id);

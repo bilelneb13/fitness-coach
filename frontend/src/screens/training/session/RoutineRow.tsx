@@ -21,6 +21,7 @@ export function RoutineRow({ session, phase, lead, run }: Props) {
     : status === 'DONE' ? 'Done'
       : status === 'MINIMUM' && done === 0 ? 'Short version done'
         : done > 0 ? `${done} of ${plan.drills.length} done`
+          : session.finished ? 'Not done'
           : `${areaLabel[session.area]}, ${Math.round(plan.fullSeconds / 60)} min`
   return (
     <>
